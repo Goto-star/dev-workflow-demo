@@ -58,13 +58,17 @@
 - [x] 👤 Cloudflare アカウント・workers.dev サブドメイン
 - [x] 👤 Worker 2 つを事前作成、誤って作成した Git 連携の Worker を削除
 - [x] 👤🔒 API トークン発行（STG / 本番、個別 Worker の Editor）・Environment Secrets 登録
-- [ ] wrangler.jsonc（env.staging / env.production）
-- [ ] 🔒 初回デプロイ（STG / 本番）・URL 確認
+- [x] wrangler.jsonc（env.staging / env.production、staging に `previews` ブロック：PR #4）
+- [x] 🔒 STG 初回デプロイ（2026-12-02、workflow_dispatch）。`/version.json` の env・commit 一致、CSP / X-Frame-Options、404 を確認
+- [x] develop へのマージで STG 自動デプロイ（PR #3〜#5 のマージで 3 回成功）
+- [x] Preview: PR #2 で作成 → 疎通確認 → URL コメント、クローズ時に削除（修正: PR #3 エラー表示、#4 previews ブロック、#5 JSON 抽出）
+- [ ] 🔒 本番初回デプロイ（リリース PR）
 
 ## Phase 6：CI/CD 統合
 
-- [ ] GitHub Environments（preview / staging / production）・Environment Secrets
-- [ ] deploy-staging.yml / deploy-production.yml / deploy-preview.yml / rollback.yml（作成・actionlint 合格。実行は未確認）
+- [x] GitHub Environments（preview / staging / production）・Environment Secrets
+- [x] deploy-staging.yml / deploy-preview.yml（実行確認済み）
+- [ ] deploy-production.yml / rollback.yml（作成・actionlint 合格。実行は未確認）
 - [ ] デプロイ記録（Job Summary / Deployments / Releases）
 - [ ] rollback 用 workflow_dispatch・手順書
 

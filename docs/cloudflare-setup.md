@@ -64,10 +64,15 @@
 
 ## 3. 確認項目（初回デプロイ時に検証する）
 
-- [ ] 個別 Worker の Editor だけで `wrangler deploy`（静的アセットのアップロードを含む）が成功するか
-- [ ] 同じトークンで `wrangler preview` / `preview delete` が成功するか
-- [ ] Workers Previews がスクリプト無し（静的アセットのみ）の Worker で動作するか
-- [ ] STG と本番の Worker が別々に作成され、URL が分かれているか
+- [x] 個別 Worker の Editor だけで `wrangler deploy`（静的アセットのアップロードを含む）が成功する（2026-12-02 STG で確認）
+- [x] 同じトークンで `wrangler preview` / `preview delete` が成功する（PR #2 で確認）
+- [x] Workers Previews はスクリプト無し（静的アセットのみ）の Worker でも動作する。ただし `wrangler.jsonc` の該当 env に `previews` ブロックが必要（無いと `missing a previews block` で失敗）
+- [x] STG と本番の Worker・URL が分かれている（STG: `dev-workflow-demo-staging.dev-my-worker.workers.dev`、本番: `dev-workflow-demo-production.dev-my-worker.workers.dev`）
+- [ ] 本番トークンでの `wrangler deploy`（初回リリース時に確認）
+
+### 補足：`wrangler preview --json` の出力
+
+成功時も JSON の前に進捗ログが stdout に出る。ワークフローでは行頭が `{` の行以降を JSON として読む（`deploy-preview.yml`）
 
 ## 4. トークンのローテーション
 
