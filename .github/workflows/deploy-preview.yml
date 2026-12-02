@@ -111,8 +111,12 @@ jobs:
             echo "::group::wrangler preview output"; cat preview.json; echo "::endgroup::"
             echo "::error::wrangler preview failed (exit $rc)"; exit "$rc"
           fi
-          url=$(jq -r '.preview.urls[0] // empty' preview.json)
-          if [ -z "$url" ]; then echo "::error::preview URL not found in wrangler output"; exit 1; fi
+          # 成功時も JSON の前に進捗ログが出ることがあるため、行頭が "{" の行以降を JSON として読む
+          url=$(sed -n '/^{/,$p' preview.json | jq -r '.preview.urls[0] // empty' || true)
+          if [ -z "$url" ]; then
+            echo "::group::wrangler preview output"; cat preview.json; echo "::endgroup::"
+            echo "::error::preview URL not found in wrangler output"; exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
