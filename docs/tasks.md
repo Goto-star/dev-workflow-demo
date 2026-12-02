@@ -47,7 +47,7 @@
 - [x] Environments 作成（preview / staging=develop のみ / production=main のみ）
 - [x] production の承認者設定（`62hb2gjh4c-ctrl`、自己承認不可）
 - [x] 👤 `gh auth refresh -s project`
-- [ ] 🔒 Projects 作成（ステータス 5 種）
+- [x] 🔒 Projects 作成（ステータス 5 種）https://github.com/users/Goto-star/projects/1 。Workflows（自動追加・ステータス遷移）は 👤 画面で設定
 - [x] 👤 Codex 自動レビュー設定。PR #1 で PR 作成時に自動実行・指摘なしで 👍、承認扱いにならないことを確認
 - [x] レビュワー `62hb2gjh4c-ctrl` を Write で招待
 - [x] 👤 `62hb2gjh4c-ctrl` で招待を承認
