@@ -10,7 +10,7 @@
 | Q2 リポジトリ公開範囲     | 承認: **Public**                                                                              |
 | Q3 レビュワー用アカウント | 承認: `62hb2gjh4c-ctrl`（個人用の 2 つ目のアカウント）                                        |
 | Q4 AI レビュー            | 承認: **Codex クラウドのコードレビュー**（ChatGPT Plus 以上を契約済み）。Copilot は契約しない |
-| Q5 Cloudflare アカウント  | 未作成。ユーザーが Phase 5 までに作成                                                         |
+| Q5 Cloudflare アカウント  | 作成済み（個人・Free）。Worker 2 つを事前作成、トークンは個別 Worker の Editor                |
 
 ## Phase 1：現状確認・要件定義・設計
 
@@ -45,16 +45,19 @@
 - [x] Issue / PR テンプレート、CODEOWNERS、ラベル 8 種を作成
 - [x] リポジトリ設定（マージ方式・Actions 権限 read・fork PR 承認制・Secret scanning / Push protection・Dependabot）
 - [x] Environments 作成（preview / staging=develop のみ / production=main のみ）
-- [ ] production の承認者設定（招待の承認待ち）
-- [ ] 👤 `gh auth refresh -s project` → Projects 作成（ステータス 5 種）
-- [ ] 👤 Codex 自動レビュー設定（chatgpt.com/settings/code-review）、AGENTS.md の Code Review Rules、review-guidelines.md
+- [x] production の承認者設定（`62hb2gjh4c-ctrl`、自己承認不可）
+- [x] 👤 `gh auth refresh -s project`
+- [x] 🔒 Projects 作成（ステータス 5 種）https://github.com/users/Goto-star/projects/1 。Workflows（自動追加・ステータス遷移）は 👤 画面で設定
+- [x] 👤 Codex 自動レビュー設定。PR #1 で PR 作成時に自動実行・指摘なしで 👍、承認扱いにならないことを確認
 - [x] レビュワー `62hb2gjh4c-ctrl` を Write で招待
-- [ ] 👤 `62hb2gjh4c-ctrl` で招待を承認
+- [x] 👤 `62hb2gjh4c-ctrl` で招待を承認
+- [x] PR #1: GitHub 上の CI（Quality checks）成功、承認前は `BLOCKED` / `REVIEW_REQUIRED`、承認後 Squash マージ
 
 ## Phase 5：Cloudflare 環境
 
-- [ ] 👤 Cloudflare アカウント・workers.dev サブドメイン
-- [ ] 👤🔒 API トークン発行（STG / 本番）
+- [x] 👤 Cloudflare アカウント・workers.dev サブドメイン
+- [x] 👤 Worker 2 つを事前作成、誤って作成した Git 連携の Worker を削除
+- [x] 👤🔒 API トークン発行（STG / 本番、個別 Worker の Editor）・Environment Secrets 登録
 - [ ] wrangler.jsonc（env.staging / env.production）
 - [ ] 🔒 初回デプロイ（STG / 本番）・URL 確認
 
