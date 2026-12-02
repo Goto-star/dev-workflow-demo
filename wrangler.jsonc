@@ -11,7 +11,11 @@
   },
   "workers_dev": true,
   "env": {
-    "staging": {},
+    // Workers Previews（PR ごとの Preview）は STG Worker にぶら下げる。
+    // previews ブロックが無いと `wrangler preview` が失敗する
+    "staging": {
+      "previews": {},
+    },
     "production": {},
   },
 }

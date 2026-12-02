@@ -102,10 +102,21 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
+          # --json の出力（エラー内容を含む）は stdout に出るため、失敗時はログに表示する
+          # （wrangler の出力にトークンは含まれない。トークンは環境変数経由で、GitHub がマスクする）
+          rc=0
           npx wrangler preview --env staging --name "pr-${PR_NUMBER}" \
-            --message "PR #${PR_NUMBER} ${HEAD_SHA}" --tag "${HEAD_SHA:0:7}" --json > preview.json
-          url=$(jq -r '.preview.urls[0] // empty' preview.json)
-          if [ -z "$url" ]; then echo "::error::preview URL not found in wrangler output"; exit 1; fi
+            --message "PR #${PR_NUMBER} ${HEAD_SHA}" --tag "${HEAD_SHA:0:7}" --json > preview.json || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::group::wrangler preview output"; cat preview.json; echo "::endgroup::"
+            echo "::error::wrangler preview failed (exit $rc)"; exit "$rc"
+          fi
+          # 成功時も JSON の前に進捗ログが出ることがあるため、行頭が "{" の行以降を JSON として読む
+          url=$(sed -n '/^{/,$p' preview.json | jq -r '.preview.urls[0] // empty' || true)
+          if [ -z "$url" ]; then
+            echo "::group::wrangler preview output"; cat preview.json; echo "::endgroup::"
+            echo "::error::preview URL not found in wrangler output"; exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
