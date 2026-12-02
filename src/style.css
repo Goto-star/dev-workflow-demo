@@ -1,0 +1,281 @@
+:root {
+  --navy: #0b2545;
+  --navy-light: #13315c;
+  --accent: #1d6fd8;
+  --text: #1f2937;
+  --muted: #5b6474;
+  --bg: #ffffff;
+  --bg-soft: #f4f7fb;
+  --border: #dbe3ee;
+  --error: #c62828;
+  --success: #1b7f3b;
+  --env-color: #6b7280;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Hiragino Sans',
+    'Noto Sans JP',
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.7;
+}
+
+/* 環境ごとの色分け（STG と本番を画面上で区別する） */
+html[data-env='local'] {
+  --env-color: #6b7280;
+}
+html[data-env='preview'] {
+  --env-color: #7e3ff2;
+}
+html[data-env='staging'] {
+  --env-color: #d9480f;
+}
+html[data-env='production'] {
+  --env-color: var(--navy);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+.container {
+  width: min(1080px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.narrow {
+  width: min(640px, 100% - 2rem);
+}
+
+.env-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: center;
+  padding: 0.4rem 1rem;
+  background: var(--env-color);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.env-bar a {
+  color: #fff;
+}
+
+.env-name {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+}
+
+.logo {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-list {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.hero {
+  padding: 5rem 0;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  color: #fff;
+}
+
+.hero-eyebrow {
+  margin: 0 0 0.5rem;
+  color: #a9c6ef;
+  font-weight: 600;
+}
+
+.hero h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.3;
+}
+
+.hero-lead {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: #155bb5;
+}
+
+.button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid #f2b705;
+  outline-offset: 2px;
+}
+
+.services,
+.contact {
+  padding: 4rem 0;
+}
+
+.services {
+  background: var(--bg-soft);
+}
+
+h2 {
+  margin: 0 0 1.5rem;
+  color: var(--navy);
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  color: var(--navy);
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.required {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.field-error {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  color: var(--error);
+  font-size: 0.9rem;
+}
+
+.form-result {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.form-result[data-state='success'] {
+  color: var(--success);
+}
+
+.site-footer {
+  padding: 2rem 0;
+  background: var(--navy);
+  color: #d6e2f3;
+  font-size: 0.9rem;
+}
+
+.site-footer a {
+  color: #fff;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.footer-inner p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 0.75rem;
+  }
+
+  .hero {
+    padding: 3rem 0;
+  }
+}

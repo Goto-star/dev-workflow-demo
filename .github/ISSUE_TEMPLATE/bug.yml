@@ -1,0 +1,39 @@
+name: 不具合報告
+description: 不具合の報告
+title: 'fix: '
+labels: ['type: bug']
+body:
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 発生環境
+      options: [production, staging, preview, local]
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: コミット ID / バージョン
+      description: 画面上部の帯に表示されている値
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する動作と実際の動作
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 優先度
+      options: ['P0: 緊急（hotfix）', 'P1: 次回リリース', 'P2: 任意']
+    validations:
+      required: true

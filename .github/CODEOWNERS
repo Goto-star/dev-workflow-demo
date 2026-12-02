@@ -1,0 +1,6 @@
+# 変更時にレビュー依頼が自動で届くコードオーナー。
+# レビュワー用アカウントを招待したら、そのユーザー名を追加する（docs/github-setup.md 参照）。
+# CI/CD とセキュリティに関わるファイルは特に慎重にレビューする。
+*                     @Goto-star
+/.github/             @Goto-star
+/wrangler.jsonc       @Goto-star

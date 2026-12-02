@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja" data-env="local">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GitHub と Cloudflare Workers による開発ワークフローのデモサイト"
+    />
+    <title>Development Workflow Demo</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div class="env-bar" role="status" aria-label="実行環境">
+      <span
+        >環境: <strong class="env-name" data-build="env" data-testid="env-name">local</strong></span
+      >
+      <span>バージョン: <span data-build="version" data-testid="version">v0.0.0</span></span>
+      <span>コミット: <code data-build="commit" data-testid="commit">local</code></span>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="#top">Development Workflow Demo</a>
+        <nav aria-label="メイン">
+          <ul class="nav-list">
+            <li><a href="#services">サービス</a></li>
+            <li><a href="#contact">フォーム</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+          <p class="hero-eyebrow">GitHub × Cloudflare Workers</p>
+          <h1 id="hero-title">変更を、安全に、すばやく届ける。</h1>
+          <p class="hero-lead">
+            Issue から本番リリースまで、Pull Request・自動テスト・AI
+            レビュー・自動デプロイでつなぐ開発ワークフローのデモです。
+          </p>
+          <button id="cta-button" class="button button-primary" type="button">
+            フォームを試す
+          </button>
+        </div>
+      </section>
+
+      <section id="services" class="services" aria-labelledby="services-title">
+        <div class="container">
+          <h2 id="services-title">このデモで体験できること</h2>
+          <ul class="card-list">
+            <li class="card">
+              <h3>ソースコード管理</h3>
+              <p>ブランチと Pull Request で変更を管理し、保護ルールで main・develop を守ります。</p>
+            </li>
+            <li class="card">
+              <h3>CI/CD・自動テスト</h3>
+              <p>
+                静的解析・単体テスト・E2E テストを自動実行し、成功した変更だけを
+                STG・本番へ届けます。
+              </p>
+            </li>
+            <li class="card">
+              <h3>レビューの標準化</h3>
+              <p>テンプレートとガイドライン、AI レビューで、レビューの観点をそろえます。</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="contact" class="contact" aria-labelledby="contact-title">
+        <div class="container narrow">
+          <h2 id="contact-title">入力チェックのデモ</h2>
+          <p>入力内容は送信・保存されません。個人を特定できる情報は入力しないでください。</p>
+          <form id="demo-form" novalidate>
+            <div class="field">
+              <label for="nickname"
+                >ニックネーム <span class="required">必須・20文字以内</span></label
+              >
+              <input
+                id="nickname"
+                name="nickname"
+                type="text"
+                autocomplete="off"
+                aria-describedby="nickname-error"
+              />
+              <p id="nickname-error" class="field-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="message"
+                >メッセージ <span class="required">必須・200文字以内</span></label
+              >
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                aria-describedby="message-error"
+              ></textarea>
+              <p id="message-error" class="field-error" aria-live="polite"></p>
+            </div>
+            <button class="button button-primary" type="submit">入力チェック</button>
+            <p id="form-result" class="form-result" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>&copy; Development Workflow Demo</p>
+        <p>
+          <span data-build="env">local</span> / <span data-build="version">v0.0.0</span> /
+          <span data-build="commit">local</span>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

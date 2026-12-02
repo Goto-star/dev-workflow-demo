@@ -1,0 +1,17 @@
+// Cloudflare Workers Static Assets（スクリプト無し・静的ファイルのみ）
+// Worker 名は env ごとに分離される: dev-workflow-demo-staging / dev-workflow-demo-production
+// 必ず --env を指定して実行すること（例: wrangler deploy --env staging）
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dev-workflow-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+  "env": {
+    "staging": {},
+    "production": {},
+  },
+}

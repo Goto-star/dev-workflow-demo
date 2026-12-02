@@ -1,0 +1,75 @@
+# 障害時の即時復旧: Cloudflare 上の過去バージョンへロールバックする（手動実行）。
+# production を選んだ場合は Environment の承認が必要。恒久対応は revert PR で行う（docs/rollback.md）。
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: ロールバック対象
+        type: choice
+        options: [staging, production]
+        required: true
+      version_id:
+        description: 戻し先の Worker Version ID（空欄なら一覧表示のみ）
+        type: string
+        required: false
+      reason:
+        description: 理由（Cloudflare のデプロイ履歴に記録）
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  rollback:
+    name: Rollback ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment:
+      name: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      TARGET_ENV: ${{ inputs.environment }}
+      VERSION_ID: ${{ inputs.version_id }}
+      REASON: ${{ inputs.reason }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Show recent deployments
+        run: npx wrangler deployments list --env "$TARGET_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate version id
+        if: inputs.version_id != ''
+        run: |
+          if ! printf '%s' "$VERSION_ID" | grep -Eq '^[0-9a-f-]{36}$'; then
+            echo "::error::version_id must be a UUID"; exit 1
+          fi
+
+      - name: Rollback
+        if: inputs.version_id != ''
+        run: npx wrangler rollback "$VERSION_ID" --env "$TARGET_ENV" --message "$REASON (by $GITHUB_ACTOR)" --yes
+
+      - name: Show served build info
+        if: inputs.version_id != ''
+        env:
+          URL: ${{ inputs.environment == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+        run: |
+          sleep 10
+          echo '### Rollback result' >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS "$URL/version.json" | tee -a "$GITHUB_STEP_SUMMARY"

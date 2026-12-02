@@ -1,0 +1,160 @@
+# PR ごとの Preview 環境（Cloudflare Workers Previews、STG 用 Worker 配下）。
+#
+# セキュリティ設計:
+# - CI 成功後に workflow_run で起動する。このワークフローはデフォルトブランチの定義で動くため、
+#   PR 側でワークフローを書き換えても Secrets を使う処理は変更できない
+# - PR のコードは一切実行しない。チェックアウトするのはデフォルトブランチ（信頼済み）で、
+#   PR から受け取るのは CI がビルドした静的ファイル（dist-preview artifact）だけ
+# - 同一リポジトリのブランチからの PR に限る（fork からの PR には Secrets を渡さない）
+name: Deploy Preview
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy preview
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # 別 run の artifact 取得
+      pull-requests: write # PR へのコメント
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: preview-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: true
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Resolve pull request number
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          number=$(gh pr list --state open --head "$HEAD_BRANCH" --json number,headRefOid \
+            --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number" | head -n1)
+          if [ -z "$number" ]; then
+            echo "No open PR whose head is $HEAD_SHA (outdated run). Skipping."
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout trusted default branch
+        if: steps.pr.outputs.number != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.pr.outputs.number != ''
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install Wrangler (from trusted lockfile)
+        if: steps.pr.outputs.number != ''
+        run: npm ci
+
+      - name: Download dist built by CI
+        if: steps.pr.outputs.number != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-preview
+          path: dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify artifact
+        if: steps.pr.outputs.number != ''
+        run: |
+          commit=$(jq -r .commit dist/version.json)
+          env_name=$(jq -r .env dist/version.json)
+          if [ "$commit" != "$HEAD_SHA" ] || [ "$env_name" != "preview" ]; then
+            echo "::error::artifact mismatch (commit=$commit env=$env_name expected=$HEAD_SHA)"
+            exit 1
+          fi
+          # 静的アセットのみであること（Worker スクリプトを含めない）
+          if find dist -name '_worker.js' -o -name '*.wasm' | grep -q .; then
+            echo "::error::unexpected executable files in artifact"; exit 1
+          fi
+
+      - name: Deploy preview (wrangler preview)
+        id: deploy
+        if: steps.pr.outputs.number != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          npx wrangler preview --env staging --name "pr-${PR_NUMBER}" \
+            --message "PR #${PR_NUMBER} ${HEAD_SHA}" --tag "${HEAD_SHA:0:7}" --json > preview.json
+          url=$(jq -r '.preview.urls[0] // empty' preview.json)
+          if [ -z "$url" ]; then echo "::error::preview URL not found in wrangler output"; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        if: steps.pr.outputs.number != ''
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: ./scripts/smoke-test.sh "$URL" "$HEAD_SHA" preview
+
+      - name: Comment preview URL on PR
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          URL: ${{ steps.deploy.outputs.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # shellcheck disable=SC2016
+          body=$(printf '### 🔍 Preview 環境\n\n| 項目 | 値 |\n|---|---|\n| URL | %s |\n| コミット | `%s` |\n| ワークフロー | [実行ログ](%s) |\n\nPR の更新ごとに同じ URL が最新の内容に置き換わります。PR をクローズすると削除されます。' \
+            "$URL" "$HEAD_SHA" "$RUN_URL")
+          gh pr comment "$PR_NUMBER" --body "$body" --edit-last --create-if-none
+          echo "Preview: $URL (commit $HEAD_SHA)" >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    name: Delete preview
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment: preview
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Delete preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: npx wrangler preview delete --env staging --name "pr-${PR_NUMBER}" --skip-confirmation || echo "Preview pr-${PR_NUMBER} not found"

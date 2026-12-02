@@ -1,0 +1,35 @@
+name: 機能追加・改善
+description: 新しい機能や改善の提案
+title: 'feat: '
+labels: ['type: feature']
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景・目的
+      description: なぜ必要か
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: やること
+      description: 変更内容の概要
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      placeholder: |
+        - [ ] トップページに〇〇ボタンが表示される
+        - [ ] E2E テストで確認できる
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 優先度
+      options: ['P0: 必須', 'P1: 推奨', 'P2: 任意']
+    validations:
+      required: true
