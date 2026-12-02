@@ -59,17 +59,23 @@ gh api -X PUT repos/$OWNER/$REPO/automated-security-fixes
 | 許可するマージ方式               | Merge commit のみ | Squash, Merge commit |
 | Bypass                           | なし              | なし                 |
 
-コードオーナーのレビュー必須は、レビュワー用アカウントを CODEOWNERS に追加してから有効にします。作成者しかコードオーナーにいない状態で有効にすると、誰も承認できなくなるためです。
+| コードオーナーのレビュー必須 | ✅ | ✅ |
 
-作成コマンドは `scripts/github/ruleset-*.json` を参照（Phase 4 で追加）。
+```bash
+gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.json
+gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develop.json
+```
+
+- 必須チェック `Quality checks` は ci.yml のジョブ名。`integration_id: 15368` は GitHub Actions を表し、他のアプリが同名のチェックを報告してもマージ条件を満たせないようにする
+- CODEOWNERS にレビュワー用アカウントを含めているため、コードオーナーのレビュー必須を有効にしている。CODEOWNERS のユーザーは Write 権限が必要（招待の承認前は無効）
 
 ## 5. Environments
 
-| Environment  | デプロイできるブランチ | 承認者                                 | Secrets                    |
-| ------------ | ---------------------- | -------------------------------------- | -------------------------- |
-| `preview`    | 制限なし（※）          | なし                                   | STG 用トークン、Account ID |
-| `staging`    | `develop`              | なし                                   | STG 用トークン、Account ID |
-| `production` | `main`                 | レビュワー用アカウント（自己承認禁止） | 本番用トークン、Account ID |
+| Environment  | デプロイできるブランチ | 承認者                                                                                    | Secrets                    |
+| ------------ | ---------------------- | ----------------------------------------------------------------------------------------- | -------------------------- |
+| `preview`    | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID |
+| `staging`    | `develop`              | なし                                                                                      | STG 用トークン、Account ID |
+| `production` | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID |
 
 ※ Preview の削除ジョブは `pull_request`（closed）イベントで動き、ref が `refs/pull/<番号>/merge` になるため、ブランチ制限をかけられません。fork PR は除外し、PR のコードを実行しない設計で守ります。
 

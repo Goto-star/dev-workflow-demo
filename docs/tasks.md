@@ -40,12 +40,16 @@
 
 ## Phase 4：GitHub 開発基盤
 
-- [ ] 🔒 リポジトリ作成（公開範囲）・初回 push
-- [ ] develop 作成、Rulesets（main / develop）
-- [ ] Issue / PR テンプレート、CODEOWNERS（ファイル作成済み）、ラベル（未作成）
+- [x] リポジトリ作成（Public）・main / develop を push（2026-12-02）。https://github.com/Goto-star/dev-workflow-demo 。push 前にコミットのメールを noreply に変更
+- [x] develop 作成・デフォルトブランチ化、Rulesets（protect-main / protect-develop）作成。**動作確認（直接 push の拒否など）は未実施**
+- [x] Issue / PR テンプレート、CODEOWNERS、ラベル 8 種を作成
+- [x] リポジトリ設定（マージ方式・Actions 権限 read・fork PR 承認制・Secret scanning / Push protection・Dependabot）
+- [x] Environments 作成（preview / staging=develop のみ / production=main のみ）
+- [ ] production の承認者設定（招待の承認待ち）
 - [ ] 👤 `gh auth refresh -s project` → Projects 作成（ステータス 5 種）
 - [ ] 👤 Codex 自動レビュー設定（chatgpt.com/settings/code-review）、AGENTS.md の Code Review Rules、review-guidelines.md
-- [ ] 👤 レビュワーアカウント招待
+- [x] レビュワー `62hb2gjh4c-ctrl` を Write で招待
+- [ ] 👤 `62hb2gjh4c-ctrl` で招待を承認
 
 ## Phase 5：Cloudflare 環境
 
