@@ -102,6 +102,6 @@ gh api -X PUT repos/$OWNER/$REPO/automated-security-fixes
 
 ## 9. レビュワー用アカウント（ユーザー操作が必要）
 
-1. 個人用の 2 つ目の GitHub アカウントを用意する（勤務先の同僚のアカウントは使わない）
+1. 個人用の 2 つ目の GitHub アカウントを用意する（他人のアカウントは使わない）
 2. Claude Code がコラボレーター（Write 権限）として招待する → 2 つ目のアカウントで招待を承認する
 3. CODEOWNERS と `production` Environment の承認者に追加する
