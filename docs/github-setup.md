@@ -53,13 +53,14 @@ gh api -X PUT repos/$OWNER/$REPO/automated-security-fixes
 | PR 必須                          | ✅                | ✅                   |
 | 承認数                           | 1                 | 1                    |
 | 新しい push で古い承認を取り消す | ✅                | ✅                   |
-| 最後の push を自分以外が承認する | ✅                | ✅                   |
+| 最後の push を自分以外が承認する | ❌（※）           | ✅                   |
 | 未解決の会話があるとマージ不可   | ✅                | ✅                   |
 | 必須ステータスチェック           | `Quality checks`  | `Quality checks`     |
 | 許可するマージ方式               | Merge commit のみ | Squash, Merge commit |
 | Bypass                           | なし              | なし                 |
+| コードオーナーのレビュー必須     | ✅                | ✅                   |
 
-| コードオーナーのレビュー必須 | ✅ | ✅ |
+※ main では「最後の push を自分以外が承認する」を無効にしている。リリース PR（develop → main）の先頭は develop の最新コミットで、develop へのマージを行った人が「push した人」とみなされる。レビュアーが develop の PR をマージすると、そのレビュアーはリリース PR を承認できず、作成者も自分の PR を承認できないため、マージできなくなる（PR #9 で発生）。develop に入るコミットは全て PR・承認・CI を通過済みのため、main 側でこの条件を外しても未レビューのコードは入らない。hotfix ブランチ（保護なし）では、レビュアーが自分で push して自分で承認できる点が残るリスクとなるため、hotfix は「作成者が push・レビュアーは承認のみ」を運用ルールとする。
 
 ```bash
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.json
