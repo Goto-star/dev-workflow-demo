@@ -80,3 +80,6 @@ function setupForm() {
 renderBuildInfo();
 setupCta();
 setupForm();
+
+// [DEMO] CI 失敗確認用（マージしない）: 未使用変数で ESLint を失敗させる
+const unusedDemoValue = 1;
