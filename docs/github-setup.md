@@ -66,7 +66,7 @@ gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.j
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develop.json
 ```
 
-- 必須チェック `Quality checks` は ci.yml のジョブ名。`integration_id: 15368` は GitHub Actions を表し、他のアプリが同名のチェックを報告してもマージ条件を満たせないようにする
+- 必須チェック `Quality checks` は ci.yml の集約ジョブ名（ESLint / Prettier / Unit / Build / E2E の全ジョブ成功で成功）。ジョブを増減しても Ruleset は変更不要。`integration_id: 15368` は GitHub Actions を表し、他のアプリが同名のチェックを報告してもマージ条件を満たせないようにする
 - CODEOWNERS にレビュワー用アカウントを含めているため、コードオーナーのレビュー必須を有効にしている。CODEOWNERS のユーザーは Write 権限が必要（招待の承認前は無効）
 
 ## 5. Environments
