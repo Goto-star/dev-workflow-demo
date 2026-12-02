@@ -11,7 +11,7 @@
 | 本番 Worker | `dev-workflow-demo-production`（`env.production`）                                                                    |
 | Preview     | STG Worker 配下の Workers Previews（`pr-<番号>`）。Free は 1 Worker あたり 100 個まで（超えると古いものから自動削除） |
 | URL         | `https://<Worker名>.<サブドメイン>.workers.dev`                                                                       |
-| デプロイ    | GitHub Actions からのみ。Worker は初回デプロイ時に自動作成される                                                      |
+| デプロイ    | GitHub Actions からのみ。Worker はダッシュボードで事前作成する（2-2）                                                 |
 
 ## 2. ユーザーが行う操作
 
@@ -22,27 +22,34 @@
    - サブドメインは公開 URL に含まれるため、個人名や所属を連想させない名前を推奨
 3. **Account ID** を控える（Workers & Pages の概要画面の右側、またはアカウントのホーム画面で確認できる）
 
-### 2-2. API トークンを 2 つ発行する（STG 用・本番用）
+### 2-2. Worker を 2 つ事前に作成する
 
-1. 右上のアイコン → **My Profile** → **API Tokens** → **Create Token**
-2. **Custom token** の **Get started** を選ぶ
-3. 次のように設定する
+トークンを特定の Worker に限定する（Editor ロール）と Worker の新規作成ができないため、先に作っておきます。
 
-| 設定項目                    | STG 用                                            | 本番用                             |
-| --------------------------- | ------------------------------------------------- | ---------------------------------- |
-| Token name                  | `dev-workflow-demo-staging-gha`                   | `dev-workflow-demo-production-gha` |
-| Permissions                 | Account ／ **Workers Scripts** ／ **Edit**        | 同左                               |
-| Account Resources           | Include ／ 自分のアカウント                       | 同左                               |
-| Zone Resources              | 設定不要（独自ドメインを使わない）                | 同左                               |
-| Client IP Address Filtering | 設定しない（GitHub のランナーは IP が変わるため） | 同左                               |
-| TTL                         | 例: 3 か月後の日付                                | 同左                               |
+1. **Workers & Pages** → **作成** → **Hello World から始める**（「Git リポジトリをインポート」は**使わない**）
+2. Worker 名 `dev-workflow-demo-staging` でデプロイする
+3. 同じ手順で `dev-workflow-demo-production` を作る（中身は初回デプロイで置き換わる）
 
-4. **Continue to summary** → **Create Token**。表示されたトークンは一度しか表示されない
-5. **トークンをチャットに貼らないでください。** 次の手順で GitHub に直接登録します
+> Git 連携（Workers Builds）を使うと、GitHub Actions を通らずに Cloudflare が直接デプロイしてしまうため、このデモでは使わない。
 
-> 注意: 公式ドキュメント上、Workers Scripts の権限を特定の Worker に限定する方法は確認できませんでした。STG 用トークンでも技術的には本番 Worker を更新できます。トークンを分けるのは、漏えい時に失効させる範囲を限定し、本番トークンを `production` Environment（main ブランチ・承認後）からしか使えないようにするためです。
+### 2-3. API トークンを 2 つ発行する（STG 用・本番用）
 
-### 2-3. GitHub の Environment Secrets に登録する
+2026-09 以降、Workers の権限は「ロール × スコープ」で付与する方式になった（旧 `Workers Scripts` 権限はレガシー）。参考: https://developers.cloudflare.com/workers/authorization/workers/
+
+1. 右上のアイコン → **My Profile** → **API Tokens** → **Create Token** → カスタムトークン
+2. 次のように設定する
+
+| 設定項目                       | STG 用                                            | 本番用                                        |
+| ------------------------------ | ------------------------------------------------- | --------------------------------------------- |
+| トークン名                     | `dev-workflow-demo-staging-gha`                   | `dev-workflow-demo-production-gha`            |
+| スコープ                       | 個別の Worker: `dev-workflow-demo-staging`        | 個別の Worker: `dev-workflow-demo-production` |
+| ロール                         | Editor                                            | Editor                                        |
+| 有効期限                       | 90 日                                             | 90 日                                         |
+| クライアント IP フィルタリング | 設定しない（GitHub のランナーは IP が変わるため） | 同左                                          |
+
+3. 作成後に表示されるトークンは一度しか表示されない。**チャットやスクリーンショットに残さず**、次の手順で GitHub に直接登録する
+
+### 2-4. GitHub の Environment Secrets に登録する
 
 リポジトリ作成と Environments 作成（docs/github-setup.md）の後に、Claude Code のプロンプトで `!` を付けて実行します。トークンは入力プロンプトに貼り付けるため、ログやチャットに残りません。
 
@@ -57,7 +64,7 @@
 
 ## 3. 確認項目（初回デプロイ時に検証する）
 
-- [ ] `Workers Scripts: Edit` だけで `wrangler deploy` が成功するか（追加の権限が必要なら本書に追記する）
+- [ ] 個別 Worker の Editor だけで `wrangler deploy`（静的アセットのアップロードを含む）が成功するか
 - [ ] 同じトークンで `wrangler preview` / `preview delete` が成功するか
 - [ ] Workers Previews がスクリプト無し（静的アセットのみ）の Worker で動作するか
 - [ ] STG と本番の Worker が別々に作成され、URL が分かれているか
