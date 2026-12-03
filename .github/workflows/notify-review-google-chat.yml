@@ -1,0 +1,74 @@
+# 信頼済み develop の定義で通知する。PR のコード・artifact は実行しない。
+name: Google Chat Review Notification
+
+on:
+  workflow_run:
+    workflows: [Review Request Event]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    environment: review-notifications
+    steps:
+      - name: Resolve current review requests
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBERS: ${{ toJSON(github.event.workflow_run.pull_requests.*.number) }}
+        run: |
+          set -euo pipefail
+          prs=$(gh pr list --state open --head "$HEAD_BRANCH" --limit 100 \
+            --json number,title,url,author,headRefOid,baseRefName,isCrossRepository,reviewRequests)
+          payload=$(jq -c --arg sha "$HEAD_SHA" --argjson numbers "$PR_NUMBERS" '
+            [.[] | select(.headRefOid == $sha and (.isCrossRepository | not)
+              and (.baseRefName == "develop" or .baseRefName == "main"))
+              | select(.number as $n | ($numbers | length == 0) or ($numbers | index($n) != null))]
+            | if length != 1 then empty else .[0] end
+            | [.reviewRequests[] | (.login // .slug // .name // empty)] as $reviewers
+            | select($reviewers | length > 0)
+            | {text: ("🔔 レビュー依頼\nPR #" + (.number|tostring)
+                + ": " + (.title | gsub("[<>]"; ""))
+                + "\n作成者: " + .author.login
+                + "\n現在のレビュワー: " + ($reviewers | join(", "))
+                + "\n" + .url)}' <<< "$prs")
+          if [ -z "$payload" ]; then
+            echo "No unique current PR with pending review requests; skipping."
+            exit 0
+          fi
+          printf '%s' "$payload" > "$RUNNER_TEMP/review-notification.json"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Send Google Chat notification
+        if: steps.pr.outputs.ready == 'true'
+        env:
+          WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::GOOGLE_CHAT_WEBHOOK_URL is not configured"
+            exit 0
+          fi
+          if [[ "$WEBHOOK_URL" != https://chat.googleapis.com/v1/spaces/*/messages\?* ]]; then
+            echo "::error::Invalid Google Chat webhook URL"
+            exit 1
+          fi
+          if ! curl --silent --fail --output /dev/null --max-time 30 \
+            --proto '=https' -H 'Content-Type: application/json; charset=UTF-8' \
+            --data-binary "@$RUNNER_TEMP/review-notification.json" "$WEBHOOK_URL"; then
+            echo "::error::Google Chat notification failed"
+            exit 1
+          fi
+          echo "Google Chat notification sent."
