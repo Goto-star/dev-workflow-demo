@@ -41,6 +41,10 @@ HTML / CSS / JavaScript、Vite、Vitest、Playwright、ESLint、Prettier、GitHu
 | `.github/workflows/deploy-production.yml` | main 更新時に、承認を経て本番へデプロイし、GitHub Release を作成                |
 | `.github/workflows/rollback.yml`          | Cloudflare 上の過去バージョンへ手動でロールバック                               |
 
+## Google Chat レビュー通知
+
+レビュー依頼時に Google Chat へ通知できます。設定と動作確認は [Google Chat セットアップ](docs/google-chat-setup.md) を参照してください。
+
 ## ドキュメント
 
 | ドキュメント                                        | 内容                             |
