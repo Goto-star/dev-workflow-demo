@@ -1,0 +1,67 @@
+# develop → main のリリース PR を自動で作成・更新する（scripts/release-pr.sh）。
+#
+# - STG デプロイ成功後に起動する。PR がなければ Draft で作成し、あれば本文を更新する
+# - Draft の間はマージできない。リリース時に人が「Ready for review」にしてレビューを依頼する
+# - PR の作成には GitHub App のトークンを使う。GITHUB_TOKEN で作った PR では CI が起動せず、
+#   必須チェックが付かないため。App の権限は Contents: Read / Pull requests: Write のみで、承認・マージはしない
+# - workflow_run のため develop（デフォルトブランチ）の定義で動き、PR のコードは実行しない。
+#   App の鍵は develop のみ許可した Environment `release-pr` に置く
+name: Release PR
+
+on:
+  workflow_run:
+    workflows: [Deploy Staging]
+    types: [completed]
+    branches: [develop]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    name: Create or update release PR
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment: release-pr
+    steps:
+      - name: Check GitHub App configuration
+        id: config
+        env:
+          CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
+        run: |
+          if [ -z "$CLIENT_ID" ]; then
+            echo "::warning::RELEASE_APP_CLIENT_ID is not configured. Skipping (see docs/release-flow.md)."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.ready == 'true'
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - name: Create GitHub App token
+        id: app
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+
+      - name: Create or update release PR
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: ./scripts/release-pr.sh

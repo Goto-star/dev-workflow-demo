@@ -72,11 +72,13 @@ gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develo
 
 ## 5. Environments
 
-| Environment  | デプロイできるブランチ | 承認者                                                                                    | Secrets                    |
-| ------------ | ---------------------- | ----------------------------------------------------------------------------------------- | -------------------------- |
-| `preview`    | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID |
-| `staging`    | `develop`              | なし                                                                                      | STG 用トークン、Account ID |
-| `production` | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID |
+| Environment            | デプロイできるブランチ | 承認者                                                                                    | Secrets                                                                     |
+| ---------------------- | ---------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `preview`              | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID                                                  |
+| `staging`              | `develop`              | なし                                                                                      | STG 用トークン、Account ID                                                  |
+| `production`           | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID                                                  |
+| `release-pr`           | `develop`              | なし                                                                                      | リリース PR 用 GitHub App の秘密鍵（変数: Client ID）。docs/release-flow.md |
+| `review-notifications` | `develop`              | なし                                                                                      | Slack Webhook URL。docs/slack-setup.md                                      |
 
 ※ Preview の削除ジョブは `pull_request`（closed）イベントで動き、ref が `refs/pull/<番号>/merge` になるため、ブランチ制限をかけられません。fork PR は除外し、PR のコードを実行しない設計で守ります。
 
