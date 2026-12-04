@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# develop → main のリリース PR を作成・更新する。
-# - PR がなければ Draft で作成する（Draft はマージできない＝リリースするまでのマージブロック）
-# - PR があれば、タイトルと自動生成部分（マーカーの間）だけを更新する。Ready 後も Draft には戻さない
+# develop → main のリリース PR を作成・更新する（docs/release-flow.md）。
+# - PR がなければ Draft で作成する。Draft の間はマージできない（Ready にするとリリース開始＝develop フリーズ）
+# - PR があれば、タイトルと自動生成部分（マーカーの間）だけを更新する。Draft / Ready の状態は変えない
 # - 本文の手順チェックリストなど、マーカーの外側は人が編集した内容を保持する
 #
 # 使い方: scripts/release-pr.sh [--dry-run]
-#   GH_TOKEN : PR の作成・更新ができるトークン（Actions では GitHub App のトークン）
-#   GH_REPO  : owner/repo（省略時はカレントリポジトリ）
-#   STAGING_URL : 本文に載せる STG の URL（任意）
+#   GH_TOKEN    : PR の作成・更新ができるトークン（Actions では GitHub App のトークン）
+#   GH_REPO     : owner/repo（省略時はカレントリポジトリ）
+#   STAGING_URL : STG の URL（任意）。/version.json のコミットと develop の先頭を照合して本文に表示する
 set -euo pipefail
 
 BASE=main
@@ -29,11 +29,15 @@ if [ "$ahead" -eq 0 ]; then
 fi
 head_sha=$(gh api "repos/$REPO/commits/$HEAD" --jq .sha)
 
-# main に未反映のコミットから、develop にマージ済みの PR を集める
+# main に未反映のコミットから、develop にマージ済みの PR を集める。
+# Revert PR（本文が "Reverts owner/repo#N"）は取り消し対象の番号を reverts に持つ
+# shellcheck disable=SC2016 # jq の変数
+pr_filter='[.[] | select(.merged_at != null and .base.ref == $head)
+  | {number, title, author: .user.login,
+     reverts: (((.body // "") | capture("Reverts [^\\s#]*#(?<n>[0-9]+)") | .n | tonumber) // null)}]'
 prs='[]'
 for sha in $(jq -r '.commits[].sha' <<<"$compare"); do
-  found=$(gh api "repos/$REPO/commits/$sha/pulls" \
-    --jq "[.[] | select(.merged_at != null and .base.ref == \"$HEAD\") | {number, title, author: .user.login}]")
+  found=$(gh api "repos/$REPO/commits/$sha/pulls" | jq -c --arg head "$HEAD" "$pr_filter")
   prs=$(jq -c --argjson f "$found" '. + $f' <<<"$prs")
 done
 prs=$(jq -c 'unique_by(.number) | sort_by(.number)' <<<"$prs")
@@ -41,26 +45,54 @@ prs=$(jq -c 'unique_by(.number) | sort_by(.number)' <<<"$prs")
 version=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/package.json?ref=$head_sha" | jq -r .version)
 version_note=''
 if gh api "repos/$REPO/git/ref/tags/v$version" >/dev/null 2>&1; then
-  version_note=" ⚠️ リリース済み。version を上げる PR を develop にマージしてください"
+  version_note=' ⚠️ リリース済み。version を上げる PR を develop にマージしてください'
 fi
 
-# 自動生成部分。PR タイトル中の @ はメンション通知を避けるため幅ゼロスペースを挟む
+# STG に出ているコミットと develop の先頭を照合する（STG で確認した内容＝リリースされる内容か）
+stg_status='—'
+if [ -n "$STAGING_URL" ]; then
+  stg_commit=$(curl -fsS --max-time 10 "$STAGING_URL/version.json" 2>/dev/null | jq -r '.commit // empty' 2>/dev/null || true)
+  if [ "$stg_commit" = "$head_sha" ]; then
+    stg_status="✅ develop の先頭と一致（${STAGING_URL}）"
+  elif [ -n "$stg_commit" ]; then
+    stg_status="⏳ 未反映（STG: \`${stg_commit:0:7}\`）。STG デプロイの完了を待ってください（${STAGING_URL}）"
+  else
+    stg_status="❓ 取得できません（${STAGING_URL}）"
+  fi
+fi
+
+# PR 一覧。取り消された PR は打ち消し線と取り消した PR を表示する。
+# タイトル中の @ はメンション通知を避けるため幅ゼロスペースを挟む
+# shellcheck disable=SC2016 # jq の変数
+list_filter='. as $all | .[] | . as $pr
+  | ([$all[] | select(.reverts == $pr.number) | "#\(.number)"]) as $by
+  | ($pr.title | gsub("@"; "@​")) as $t
+  | "#\($pr.number) \($t)" as $item
+  | if ($by | length) > 0 then "- ~~\($item)~~ (by \($pr.author)) ↩ \($by | join(", ")) で取り消し済み"
+    elif $pr.reverts == null then "- \($item) (by \($pr.author))"
+    elif ([$all[] | select(.number == $pr.reverts)] | length) > 0
+      then "- \($item) (by \($pr.author)) ← #\($pr.reverts) の取り消し"
+    else "- \($item) (by \($pr.author)) ← リリース済みの #\($pr.reverts) を取り消し" end'
+
 {
   echo "$START"
   echo '## リリース内容（自動更新）'
   echo
   echo '| 項目 | 値 |'
   echo '| --- | --- |'
-  echo "| バージョン | \`v$version\`$version_note |"
-  echo "| develop の先頭 | \`$head_sha\` |"
-  [ -n "$STAGING_URL" ] && echo "| STG | $STAGING_URL |"
+  echo "| バージョン | \`v${version}\`${version_note} |"
+  echo "| develop の先頭 | \`${head_sha}\` |"
+  echo "| STG | ${stg_status} |"
   echo
   echo "### 含まれる PR（$(jq length <<<"$prs") 件）"
   echo
-  jq -r '.[] | "- #\(.number) \(.title | gsub("@"; "@​")) (by \(.author))"' <<<"$prs"
-  if [ "$ahead" -gt 250 ]; then echo; echo "⚠️ コミットが 250 件を超えるため、一部の PR が表示されていない可能性があります"; fi
+  jq -r "$list_filter" <<<"$prs"
+  if [ "$ahead" -gt 250 ]; then
+    echo
+    echo '⚠️ コミットが 250 件を超えるため、一部の PR が表示されていない可能性があります'
+  fi
   echo
-  echo "_develop へのマージごとに自動更新されます。この区切りの外側は編集しても保持されます。_"
+  echo '_develop へのマージごとに自動更新されます。この区切りの外側は編集しても保持されます。_'
   echo "$END"
 } >"$workdir/auto.md"
 
@@ -68,13 +100,14 @@ cat >"$workdir/manual.md" <<'MANUAL'
 
 ## リリース手順
 
-- [ ] version を上げる PR を develop にマージした
-- [ ] STG で動作確認した
-- [ ] 「Ready for review」にしてレビューを依頼した
-- [ ] 承認後、**Create a merge commit** でマージした（承認・マージは人間が行う。App は行わない）
-- [ ] 本番デプロイを承認し、疎通確認と GitHub Release を確認した
+1. [ ] version を上げる PR を develop にマージした
+2. [ ] 上の表で STG が「✅ develop の先頭と一致」になっていることを確認し、STG で動作確認した
+3. [ ] 「**Ready for review**」を押した（＝リリース開始。develop へのマージが止まる。不具合修正は `release-fix` ラベルの PR のみ）
+4. [ ] レビュアーが承認した後、**Create a merge commit** でマージした（承認・マージは人間が行う）
+5. [ ] 本番デプロイを承認し、疎通確認と GitHub Release を確認した（マージで develop のフリーズは自動解除）
 
-Ready 後に develop へマージがあると、承認は自動で取り消されます（再承認が必要）。
+- リリースを中止する場合は「Convert to draft」で Draft に戻す（フリーズ解除）
+- マージ済みの変更を取り消す場合は、元の PR の「Revert」ボタンで Revert PR を作り develop にマージする（履歴は書き換えない）
 MANUAL
 
 title="release: v$version"

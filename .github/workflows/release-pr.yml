@@ -1,7 +1,8 @@
 # develop → main のリリース PR を自動で作成・更新する（scripts/release-pr.sh）。
 #
-# - STG デプロイ成功後に起動する。PR がなければ Draft で作成し、あれば本文を更新する
-# - Draft の間はマージできない。リリース時に人が「Ready for review」にしてレビューを依頼する
+# - develop への push（PR のマージ）で起動し、PR がなければ Draft で作成、あれば本文を更新する
+# - STG デプロイ完了後にも起動し、本文の「STG のコミット照合」を更新する
+# - Draft の間はマージできない。リリース時に人が「Ready for review」にする（＝develop フリーズ、release-freeze.yml）
 # - PR の作成には GitHub App のトークンを使う。GITHUB_TOKEN で作った PR では CI が起動せず、
 #   必須チェックが付かないため。App の権限は Contents: Read / Pull requests: Write のみで、承認・マージはしない
 # - workflow_run のため develop（デフォルトブランチ）の定義で動き、PR のコードは実行しない。
@@ -9,6 +10,8 @@
 name: Release PR
 
 on:
+  push:
+    branches: [develop]
   workflow_run:
     workflows: [Deploy Staging]
     types: [completed]
@@ -24,7 +27,7 @@ concurrency:
 jobs:
   release-pr:
     name: Create or update release PR
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
