@@ -1,5 +1,5 @@
 # 信頼済み develop の定義で通知する。PR のコード・artifact は実行しない。
-name: Google Chat Review Notification
+name: Slack Review Notification
 
 on:
   workflow_run:
@@ -32,18 +32,18 @@ jobs:
           set -euo pipefail
           prs=$(gh pr list --state open --head "$HEAD_BRANCH" --limit 100 \
             --json number,title,url,author,headRefOid,baseRefName,isCrossRepository,reviewRequests)
+          # Slack の mrkdwn では & < > をエスケープする（タイトルによるリンク・メンションの偽装を防ぐ）
           payload=$(jq -c --arg sha "$HEAD_SHA" --argjson numbers "$PR_NUMBERS" '
+            def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
             [.[] | select(.headRefOid == $sha and (.isCrossRepository | not)
               and (.baseRefName == "develop" or .baseRefName == "main"))
               | select(.number as $n | ($numbers | length == 0) or ($numbers | index($n) != null))]
             | if length != 1 then empty else .[0] end
             | [.reviewRequests[] | (.login // .slug // .name // empty)] as $reviewers
             | select($reviewers | length > 0)
-            | {text: ("🔔 レビュー依頼\nPR #" + (.number|tostring)
-                + ": " + (.title | gsub("[<>]"; ""))
-                + "\n作成者: " + .author.login
-                + "\n現在のレビュワー: " + ($reviewers | join(", "))
-                + "\n" + .url)}' <<< "$prs")
+            | {text: (":bell: レビュー依頼\n<" + .url + "|PR #" + (.number|tostring) + ">: " + (.title | esc)
+                + "\n作成者: " + (.author.login | esc)
+                + "\n現在のレビュワー: " + ($reviewers | map(esc) | join(", ")))}' <<< "$prs")
           if [ -z "$payload" ]; then
             echo "No unique current PR with pending review requests; skipping."
             exit 0
@@ -51,24 +51,24 @@ jobs:
           printf '%s' "$payload" > "$RUNNER_TEMP/review-notification.json"
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Send Google Chat notification
+      - name: Send Slack notification
         if: steps.pr.outputs.ready == 'true'
         env:
-          WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           set -euo pipefail
           if [ -z "$WEBHOOK_URL" ]; then
-            echo "::warning::GOOGLE_CHAT_WEBHOOK_URL is not configured"
+            echo "::warning::SLACK_WEBHOOK_URL is not configured"
             exit 0
           fi
-          if [[ "$WEBHOOK_URL" != https://chat.googleapis.com/v1/spaces/*/messages\?* ]]; then
-            echo "::error::Invalid Google Chat webhook URL"
+          if [[ "$WEBHOOK_URL" != https://hooks.slack.com/services/* ]]; then
+            echo "::error::Invalid Slack webhook URL"
             exit 1
           fi
           if ! curl --silent --fail --output /dev/null --max-time 30 \
-            --proto '=https' -H 'Content-Type: application/json; charset=UTF-8' \
+            --proto '=https' -H 'Content-Type: application/json' \
             --data-binary "@$RUNNER_TEMP/review-notification.json" "$WEBHOOK_URL"; then
-            echo "::error::Google Chat notification failed"
+            echo "::error::Slack notification failed"
             exit 1
           fi
-          echo "Google Chat notification sent."
+          echo "Slack notification sent."
