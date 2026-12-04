@@ -1,0 +1,17 @@
+# Secrets を持たないレビュー依頼イベントの受け口。
+name: Review Request Event
+
+on:
+  pull_request:
+    types: [review_requested]
+    branches: [develop, main]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Review requested"
