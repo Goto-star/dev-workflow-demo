@@ -47,16 +47,17 @@ HTML / CSS / JavaScript、Vite、Vitest、Playwright、ESLint、Prettier、GitHu
 
 ## ドキュメント
 
-| ドキュメント                                        | 内容                             |
-| --------------------------------------------------- | -------------------------------- |
-| [requirements.md](docs/requirements.md)             | 要件、技術選定、費用・契約条件   |
-| [architecture.md](docs/architecture.md)             | システム構成、環境、CI/CD        |
-| [development-flow.md](docs/development-flow.md)     | 開発の流れ                       |
-| [branching-strategy.md](docs/branching-strategy.md) | ブランチ戦略、マージ方式、hotfix |
-| [github-setup.md](docs/github-setup.md)             | GitHub の設定手順                |
-| [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順            |
-| [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン             |
-| [security.md](docs/security.md)                     | セキュリティ設計                 |
-| [tasks.md](docs/tasks.md)                           | TODO・進捗                       |
+| ドキュメント                                        | 内容                                     |
+| --------------------------------------------------- | ---------------------------------------- |
+| [requirements.md](docs/requirements.md)             | 要件、技術選定、費用・契約条件           |
+| [architecture.md](docs/architecture.md)             | システム構成、環境、CI/CD                |
+| [development-flow.md](docs/development-flow.md)     | 開発の流れ                               |
+| [release-flow.md](docs/release-flow.md)             | リリースフロー（リリース PR の自動作成） |
+| [branching-strategy.md](docs/branching-strategy.md) | ブランチ戦略、マージ方式、hotfix         |
+| [github-setup.md](docs/github-setup.md)             | GitHub の設定手順                        |
+| [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順                    |
+| [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン                     |
+| [security.md](docs/security.md)                     | セキュリティ設計                         |
+| [tasks.md](docs/tasks.md)                           | TODO・進捗                               |
 
 開発ルールは [AGENTS.md](AGENTS.md) にまとめています（AI エージェントと人間で共通）。
