@@ -103,8 +103,9 @@ cat >"$workdir/manual.md" <<'MANUAL'
 1. [ ] version を上げる PR を develop にマージした
 2. [ ] 上の表で STG が「✅ develop の先頭と一致」になっていることを確認し、STG で動作確認した
 3. [ ] 「**Ready for review**」を押した（＝リリース開始。develop へのマージが止まる。不具合修正は `release-fix` ラベルの PR のみ）
-4. [ ] レビュアーが承認した後、**Create a merge commit** でマージした（承認・マージは人間が行う）
-5. [ ] 本番デプロイを承認し、疎通確認と GitHub Release を確認した（マージで develop のフリーズは自動解除）
+4. [ ] Codex のレビュー（👍 または指摘）が届き、指摘があれば対応を決めた
+5. [ ] コラボレーター（開発者本人も可）が承認した後、**Create a merge commit** でマージした（承認・マージは人間が行う）
+6. [ ] 本番デプロイを承認し、疎通確認と GitHub Release を確認した（マージで develop のフリーズは自動解除）
 
 - リリースを中止する場合は「Convert to draft」で Draft に戻す（フリーズ解除）
 - マージ済みの変更を取り消す場合は、元の PR の「Revert」ボタンで Revert PR を作り develop にマージする（履歴は書き換えない）
