@@ -67,6 +67,16 @@ gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.j
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develop.json
 ```
 
+既存の Ruleset を変更するときは、JSON で丸ごと上書きせず、現在の設定を読み込んで差分だけ加える（GitHub が後から追加した設定項目を消さないため）。例: develop に必須チェックを追加する
+
+```bash
+gh api repos/$OWNER/$REPO/rulesets/<ID> \
+  | jq '{name,target,enforcement,conditions,bypass_actors,rules:[.rules[] | if .type=="required_status_checks" then .parameters.required_status_checks += [{"context":"Release freeze","integration_id":15368}] else . end]}' \
+  | gh api -X PUT repos/$OWNER/$REPO/rulesets/<ID> --input -
+```
+
+変更後は `scripts/github/ruleset-*.json` も同じ内容に更新する。
+
 - 必須チェック `Quality checks` は ci.yml の集約ジョブ名（ESLint / Prettier / Unit / Build / E2E の全ジョブ成功で成功）。ジョブを増減しても Ruleset は変更不要。`integration_id: 15368` は GitHub Actions を表し、他のアプリが同名のチェックを報告してもマージ条件を満たせないようにする
 - develop の必須チェック `Release freeze` は release-freeze.yml が付けるコミットステータス。リリース PR が Ready の間は失敗し、develop へのマージを止める（`release-fix` ラベルの PR は例外）。詳細は docs/release-flow.md
 - CODEOWNERS にレビュワー用アカウントを含めているため、コードオーナーのレビュー必須を有効にしている。CODEOWNERS のユーザーは Write 権限が必要（招待の承認前は無効）
