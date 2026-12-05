@@ -1,0 +1,70 @@
+# リリース中の develop フリーズ（scripts/release-freeze.sh）。Secrets は使わない。
+#
+# - develop 向け PR の作成・更新・ラベル変更時: その PR を判定する
+# - リリース PR（develop → main）の Ready / Draft 化 / クローズ（マージ含む）時: 開いている develop 向け PR を全件判定し直す
+# - 手動実行: 全件判定（Ruleset に必須チェックを追加した直後など）
+# 判定結果はコミットステータス "Release freeze" として付け、develop の Ruleset で必須にする
+name: Release Freeze
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+      - unlabeled
+      - ready_for_review
+      - converted_to_draft
+      - closed
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # 判定が前後して古い結果で上書きしないよう直列化する
+  group: release-freeze
+  cancel-in-progress: false
+
+jobs:
+  freeze:
+    name: Update release freeze status
+    # fork PR（トークンが読み取り専用）は対象外。ステータスが付かないためマージできない
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            ./scripts/release-freeze.sh
+          elif [ "$BASE" = main ] && [ "$HEAD" = develop ]; then
+            # リリース PR の状態変化。中身の更新（synchronize 等）はフリーズ状態を変えない
+            case "$ACTION" in
+              opened | reopened | ready_for_review | converted_to_draft | closed) ./scripts/release-freeze.sh ;;
+              *) echo "Release PR $ACTION: freeze state unchanged" ;;
+            esac
+          elif [ "$BASE" = develop ] && [ "$ACTION" != closed ]; then
+            ./scripts/release-freeze.sh "$NUMBER"
+          else
+            echo "Nothing to do ($BASE <- $HEAD, $ACTION)"
+          fi

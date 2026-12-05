@@ -41,18 +41,23 @@ HTML / CSS / JavaScript、Vite、Vitest、Playwright、ESLint、Prettier、GitHu
 | `.github/workflows/deploy-production.yml` | main 更新時に、承認を経て本番へデプロイし、GitHub Release を作成                |
 | `.github/workflows/rollback.yml`          | Cloudflare 上の過去バージョンへ手動でロールバック                               |
 
+## Slack レビュー通知
+
+レビュー依頼時に Slack へ通知できます。設定と動作確認は [Slack セットアップ](docs/slack-setup.md) を参照してください。
+
 ## ドキュメント
 
-| ドキュメント                                        | 内容                             |
-| --------------------------------------------------- | -------------------------------- |
-| [requirements.md](docs/requirements.md)             | 要件、技術選定、費用・契約条件   |
-| [architecture.md](docs/architecture.md)             | システム構成、環境、CI/CD        |
-| [development-flow.md](docs/development-flow.md)     | 開発の流れ                       |
-| [branching-strategy.md](docs/branching-strategy.md) | ブランチ戦略、マージ方式、hotfix |
-| [github-setup.md](docs/github-setup.md)             | GitHub の設定手順                |
-| [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順            |
-| [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン             |
-| [security.md](docs/security.md)                     | セキュリティ設計                 |
-| [tasks.md](docs/tasks.md)                           | TODO・進捗                       |
+| ドキュメント                                        | 内容                                     |
+| --------------------------------------------------- | ---------------------------------------- |
+| [requirements.md](docs/requirements.md)             | 要件、技術選定、費用・契約条件           |
+| [architecture.md](docs/architecture.md)             | システム構成、環境、CI/CD                |
+| [development-flow.md](docs/development-flow.md)     | 開発の流れ                               |
+| [release-flow.md](docs/release-flow.md)             | リリースフロー（リリース PR の自動作成） |
+| [branching-strategy.md](docs/branching-strategy.md) | ブランチ戦略、マージ方式、hotfix         |
+| [github-setup.md](docs/github-setup.md)             | GitHub の設定手順                        |
+| [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順                    |
+| [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン                     |
+| [security.md](docs/security.md)                     | セキュリティ設計                         |
+| [tasks.md](docs/tasks.md)                           | TODO・進捗                               |
 
 開発ルールは [AGENTS.md](AGENTS.md) にまとめています（AI エージェントと人間で共通）。

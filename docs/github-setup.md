@@ -46,36 +46,50 @@ gh api -X PUT repos/$OWNER/$REPO/automated-security-fixes
 
 `main` と `develop` にそれぞれ設定します。違いは許可するマージ方式だけです。
 
-| ルール                           | main              | develop              |
-| -------------------------------- | ----------------- | -------------------- |
-| ブランチの削除を禁止             | ✅                | ✅                   |
-| force push を禁止                | ✅                | ✅                   |
-| PR 必須                          | ✅                | ✅                   |
-| 承認数                           | 1                 | 1                    |
-| 新しい push で古い承認を取り消す | ✅                | ✅                   |
-| 最後の push を自分以外が承認する | ✅                | ✅                   |
-| 未解決の会話があるとマージ不可   | ✅                | ✅                   |
-| 必須ステータスチェック           | `Quality checks`  | `Quality checks`     |
-| 許可するマージ方式               | Merge commit のみ | Squash, Merge commit |
-| Bypass                           | なし              | なし                 |
+| ルール                           | main              | develop                            |
+| -------------------------------- | ----------------- | ---------------------------------- |
+| ブランチの削除を禁止             | ✅                | ✅                                 |
+| force push を禁止                | ✅                | ✅                                 |
+| PR 必須                          | ✅                | ✅                                 |
+| 承認数                           | 1                 | 1                                  |
+| 新しい push で古い承認を取り消す | ✅                | ✅                                 |
+| 最後の push を自分以外が承認する | ❌（※）           | ✅                                 |
+| 未解決の会話があるとマージ不可   | ✅                | ✅                                 |
+| 必須ステータスチェック           | `Quality checks`  | `Quality checks`, `Release freeze` |
+| 許可するマージ方式               | Merge commit のみ | Squash, Merge commit               |
+| Bypass                           | なし              | なし                               |
+| コードオーナーのレビュー必須     | ✅                | ✅                                 |
 
-| コードオーナーのレビュー必須 | ✅ | ✅ |
+※ main では「最後の push を自分以外が承認する」を無効にしている。リリース PR（develop → main）の先頭は develop の最新コミットで、develop へのマージを行った人が「push した人」とみなされる。レビュアーが develop の PR をマージすると、そのレビュアーはリリース PR を承認できず、作成者も自分の PR を承認できないため、マージできなくなる（PR #9 で発生）。develop に入るコミットは全て PR・承認・CI を通過済みのため、main 側でこの条件を外しても未レビューのコードは入らない。hotfix ブランチ（保護なし）では、レビュアーが自分で push して自分で承認できる点が残るリスクとなるため、hotfix は「作成者が push・レビュアーは承認のみ」を運用ルールとする。
 
 ```bash
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.json
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develop.json
 ```
 
+既存の Ruleset を変更するときは、JSON で丸ごと上書きせず、現在の設定を読み込んで差分だけ加える（GitHub が後から追加した設定項目を消さないため）。例: develop に必須チェックを追加する
+
+```bash
+gh api repos/$OWNER/$REPO/rulesets/<ID> \
+  | jq '{name,target,enforcement,conditions,bypass_actors,rules:[.rules[] | if .type=="required_status_checks" then .parameters.required_status_checks += [{"context":"Release freeze","integration_id":15368}] else . end]}' \
+  | gh api -X PUT repos/$OWNER/$REPO/rulesets/<ID> --input -
+```
+
+変更後は `scripts/github/ruleset-*.json` も同じ内容に更新する。
+
 - 必須チェック `Quality checks` は ci.yml の集約ジョブ名（ESLint / Prettier / Unit / Build / E2E の全ジョブ成功で成功）。ジョブを増減しても Ruleset は変更不要。`integration_id: 15368` は GitHub Actions を表し、他のアプリが同名のチェックを報告してもマージ条件を満たせないようにする
+- develop の必須チェック `Release freeze` は release-freeze.yml が付けるコミットステータス。リリース PR が Ready の間は失敗し、develop へのマージを止める（`release-fix` ラベルの PR は例外）。詳細は docs/release-flow.md
 - CODEOWNERS にレビュワー用アカウントを含めているため、コードオーナーのレビュー必須を有効にしている。CODEOWNERS のユーザーは Write 権限が必要（招待の承認前は無効）
 
 ## 5. Environments
 
-| Environment  | デプロイできるブランチ | 承認者                                                                                    | Secrets                    |
-| ------------ | ---------------------- | ----------------------------------------------------------------------------------------- | -------------------------- |
-| `preview`    | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID |
-| `staging`    | `develop`              | なし                                                                                      | STG 用トークン、Account ID |
-| `production` | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID |
+| Environment            | デプロイできるブランチ | 承認者                                                                                    | Secrets                                                                     |
+| ---------------------- | ---------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `preview`              | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID                                                  |
+| `staging`              | `develop`              | なし                                                                                      | STG 用トークン、Account ID                                                  |
+| `production`           | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID                                                  |
+| `release-pr`           | `develop`              | なし                                                                                      | リリース PR 用 GitHub App の秘密鍵（変数: Client ID）。docs/release-flow.md |
+| `review-notifications` | `develop`              | なし                                                                                      | Slack Webhook URL。docs/slack-setup.md                                      |
 
 ※ Preview の削除ジョブは `pull_request`（closed）イベントで動き、ref が `refs/pull/<番号>/merge` になるため、ブランチ制限をかけられません。fork PR は除外し、PR のコードを実行しない設計で守ります。
 
@@ -83,7 +97,7 @@ gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-develo
 
 ## 6. ラベル
 
-`type: feature` / `type: bug` / `type: docs` / `type: ci` / `priority: P0` / `priority: P1` / `priority: P2` / `release`
+`type: feature` / `type: bug` / `type: docs` / `type: ci` / `priority: P0` / `priority: P1` / `priority: P2` / `release` / `release-fix`（リリース中のフリーズを通過させる不具合修正）
 
 ## 7. Projects（ユーザー操作が必要）
 
