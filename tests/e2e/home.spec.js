@@ -16,15 +16,25 @@ test('トップページと主要な要素が表示される', async ({ page }) 
   await expect(page.getByTestId('commit')).not.toBeEmpty();
 });
 
+test('ナビゲーションとボタンの文言がセクション名「入力チェック」とそろっている', async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole('navigation', { name: 'メイン' }).getByRole('link', { name: '入力チェック' }),
+  ).toHaveAttribute('href', '#contact');
+  await expect(page.getByRole('heading', { name: '入力チェックのデモ' })).toBeVisible();
+});
+
 test('CTA ボタンを押すとフォームの入力欄にフォーカスが移る', async ({ page }) => {
-  await page.getByRole('button', { name: 'フォームを試す' }).click();
+  await page.getByRole('button', { name: '入力チェックを試す' }).click();
   await expect(page.getByLabel(/ニックネーム/)).toBeFocused();
 });
 
 test('未入力で送信するとエラーが表示され、正しく入力すると完了メッセージが表示される', async ({
   page,
 }) => {
-  const submit = page.getByRole('button', { name: '入力チェック' });
+  // CTA「入力チェックを試す」と区別するため完全一致で探す
+  const submit = page.getByRole('button', { name: '入力チェック', exact: true });
 
   await submit.click();
   await expect(page.locator('#nickname-error')).toHaveText('ニックネームを入力してください。');
