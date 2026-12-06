@@ -116,6 +116,20 @@ a {
   color: #fff;
 }
 
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+/* 画像は幅に合わせて縮小し、width/height 属性の比率を保つ（読み込み中のレイアウトずれを防ぐ） */
+.hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .hero-eyebrow {
   margin: 0 0 0.5rem;
   color: #a9c6ef;
@@ -266,6 +280,17 @@ textarea {
 
 .footer-inner p {
   margin: 0;
+}
+
+/* タブレット以下は文字と画像を縦に並べる */
+@media (max-width: 860px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-image {
+    max-width: 28rem;
+  }
 }
 
 @media (max-width: 600px) {

@@ -34,16 +34,27 @@
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="container">
-          <p class="hero-eyebrow">GitHub × Cloudflare Workers</p>
-          <h1 id="hero-title">変更を、安全に、すばやく届ける。</h1>
-          <p class="hero-lead">
-            Issue から本番リリースまで、Pull Request・自動テスト・AI
-            レビュー・自動デプロイでつなぐ開発ワークフローのデモです。
-          </p>
-          <button id="cta-button" class="button button-primary" type="button">
-            フォームを試す
-          </button>
+        <div class="container hero-inner">
+          <div class="hero-text">
+            <p class="hero-eyebrow">GitHub × Cloudflare Workers</p>
+            <h1 id="hero-title">変更を、安全に、すばやく届ける。</h1>
+            <p class="hero-lead">
+              Issue から本番リリースまで、Pull Request・自動テスト・AI
+              レビュー・自動デプロイでつなぐ開発ワークフローのデモです。
+            </p>
+            <button id="cta-button" class="button button-primary" type="button">
+              フォームを試す
+            </button>
+          </div>
+          <!-- 画像の差し替え手順: docs/images.md -->
+          <img
+            class="hero-image"
+            src="/images/hero-workflow.svg"
+            alt="Issue、PR、AI レビュー、CI、STG、本番の順に変更が届く開発ワークフローの図"
+            width="560"
+            height="360"
+            data-testid="hero-image"
+          />
         </div>
       </section>
 

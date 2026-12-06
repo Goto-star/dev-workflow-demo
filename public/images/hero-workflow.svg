@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" role="img">
+  <title>Issue から本番リリースまでの開発ワークフロー</title>
+  <!-- 差し替え手順: docs/images.md -->
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="544" height="344" rx="24" fill="url(#card)" stroke="#a9c6ef" stroke-opacity="0.4"/>
+  <g font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+    <path d="M100 110 H200 M300 110 H400 M450 150 V200 M400 250 H300 M200 250 H100" stroke="#a9c6ef" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+    <g fill="#ffffff">
+      <circle cx="70" cy="110" r="38" fill="#1d6fd8"/><text x="70" y="115">Issue</text>
+      <circle cx="250" cy="110" r="38" fill="#1d6fd8"/><text x="250" y="115">PR</text>
+      <circle cx="450" cy="110" r="38" fill="#1d6fd8"/><text x="450" y="106">AI</text><text x="450" y="125">Review</text>
+      <circle cx="450" cy="250" r="38" fill="#1d6fd8"/><text x="450" y="255">CI</text>
+      <circle cx="250" cy="250" r="38" fill="#7e3ff2"/><text x="250" y="255">STG</text>
+      <circle cx="70" cy="250" r="38" fill="#1b7f3b"/><text x="70" y="255">本番</text>
+    </g>
+    <g fill="#a9c6ef" font-size="13" font-weight="400">
+      <text x="160" y="98">branch</text>
+      <text x="350" y="98">review</text>
+      <text x="485" y="182" text-anchor="start">test</text>
+      <text x="350" y="238">deploy</text>
+      <text x="150" y="238">release</text>
+    </g>
+    <text x="280" y="330" fill="#ffffff" font-size="14" font-weight="400" opacity="0.85">変更を、安全に、すばやく届ける。</text>
+  </g>
+</svg>

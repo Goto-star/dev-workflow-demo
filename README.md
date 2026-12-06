@@ -56,6 +56,7 @@ HTML / CSS / JavaScript、Vite、Vitest、Playwright、ESLint、Prettier、GitHu
 | [branching-strategy.md](docs/branching-strategy.md) | ブランチ戦略、マージ方式、hotfix         |
 | [github-setup.md](docs/github-setup.md)             | GitHub の設定手順                        |
 | [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順                    |
+| [images.md](docs/images.md)                         | 画像の追加・差し替え手順                 |
 | [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン                     |
 | [security.md](docs/security.md)                     | セキュリティ設計                         |
 | [tasks.md](docs/tasks.md)                           | TODO・進捗                               |

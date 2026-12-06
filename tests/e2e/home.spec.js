@@ -16,6 +16,16 @@ test('トップページと主要な要素が表示される', async ({ page }) 
   await expect(page.getByTestId('commit')).not.toBeEmpty();
 });
 
+test('ヒーロー画像が代替テキスト付きで表示され、読み込みに成功している', async ({ page }) => {
+  const image = page.getByTestId('hero-image');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute('alt', /開発ワークフロー/);
+  // 画像ファイルが存在しない・壊れている場合は naturalWidth が 0 になる
+  await expect
+    .poll(() => image.evaluate((img) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(0);
+});
+
 test('CTA ボタンを押すとフォームの入力欄にフォーカスが移る', async ({ page }) => {
   await page.getByRole('button', { name: 'フォームを試す' }).click();
   await expect(page.getByLabel(/ニックネーム/)).toBeFocused();
