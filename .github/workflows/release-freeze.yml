@@ -1,8 +1,9 @@
 # リリース中の develop フリーズ（scripts/release-freeze.sh）。Secrets は使わない。
 #
-# - develop 向け PR の作成・更新・ラベル変更時: その PR を判定する
-# - リリース PR（develop → main）の Ready / Draft 化 / クローズ（マージ含む）時: 開いている develop 向け PR を全件判定し直す
-# - 手動実行: 全件判定（Ruleset に必須チェックを追加した直後など）
+# - develop 向け PR の作成・更新・ラベル変更、リリース PR（develop → main）の Ready / Draft 化 / クローズ（マージ含む）、
+#   手動実行のいずれでも、開いている develop 向け PR を全件判定し直す
+# - 同じ concurrency グループで待機できる実行は 1 つだけで、古い待機中の実行は破棄される。
+#   毎回その時点の状態から全件を判定するため、途中の実行が破棄されても最後の実行が最新の状態を反映する
 # 判定結果はコミットステータス "Release freeze" として付け、develop の Ruleset で必須にする
 name: Release Freeze
 
@@ -45,26 +46,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Update status
+      - name: Update status of all open develop PRs
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          ACTION: ${{ github.event.action }}
-          BASE: ${{ github.event.pull_request.base.ref }}
-          HEAD: ${{ github.event.pull_request.head.ref }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "$EVENT" = workflow_dispatch ]; then
-            ./scripts/release-freeze.sh
-          elif [ "$BASE" = main ] && [ "$HEAD" = develop ]; then
-            # リリース PR の状態変化。中身の更新（synchronize 等）はフリーズ状態を変えない
-            case "$ACTION" in
-              opened | reopened | ready_for_review | converted_to_draft | closed) ./scripts/release-freeze.sh ;;
-              *) echo "Release PR $ACTION: freeze state unchanged" ;;
-            esac
-          elif [ "$BASE" = develop ] && [ "$ACTION" != closed ]; then
-            ./scripts/release-freeze.sh "$NUMBER"
-          else
-            echo "Nothing to do ($BASE <- $HEAD, $ACTION)"
-          fi
+        run: ./scripts/release-freeze.sh
