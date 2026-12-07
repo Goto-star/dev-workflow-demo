@@ -1,7 +1,7 @@
 :root {
   --navy: #0b2545;
   --navy-light: #13315c;
-  --accent: #1d6fd8;
+  --accent: #0f766e;
   --text: #1f2937;
   --muted: #5b6474;
   --bg: #ffffff;
@@ -112,7 +112,7 @@ a {
 
 .hero {
   padding: 5rem 0;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  background: linear-gradient(135deg, var(--navy) 0%, #164e63 100%);
   color: #fff;
 }
 
@@ -135,9 +135,9 @@ a {
 
 .button {
   display: inline-block;
-  padding: 0.75rem 1.5rem;
+  padding: 0.9rem 1.75rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -149,7 +149,7 @@ a {
 }
 
 .button-primary:hover {
-  background: #155bb5;
+  background: #115e59;
 }
 
 .button:focus-visible,
@@ -177,17 +177,19 @@ h2 {
 .card-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
+  gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
-  padding: 1.5rem;
+  padding: 1.75rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-top: 4px solid var(--accent);
+  border-radius: 16px;
   background: var(--bg);
+  box-shadow: 0 8px 24px rgb(11 37 69 / 8%);
 }
 
 .card h3 {
