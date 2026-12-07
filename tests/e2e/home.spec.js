@@ -16,6 +16,12 @@ test('トップページと主要な要素が表示される', async ({ page }) 
   await expect(page.getByTestId('commit')).not.toBeEmpty();
 });
 
+test('ヒーロー画像が読み込まれる', async ({ page }) => {
+  const image = page.getByTestId('hero-art');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveJSProperty('naturalWidth', 600);
+});
+
 test('ナビゲーションとボタンの文言がセクション名「入力チェック」とそろっている', async ({
   page,
 }) => {
