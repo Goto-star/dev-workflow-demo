@@ -61,4 +61,4 @@ gitGraph
 
 - PR タイトル: `feat: …` / `fix: …` / `docs: …` / `ci: …` / `chore: …`
 - PR 本文に `Closes #<issue>`（develop への squash でも Issue と PR が紐づく。※Issue の自動クローズはデフォルトブランチへのマージ時のみ動作するため、Projects 上のステータス管理と併用する）
-- バージョン: SemVer。リリース PR 内で `package.json` の version を上げる
+- バージョン: SemVer。通常は自動作成されたパッチ更新 PR を `develop` にマージする（[リリースフロー](release-flow.md)）

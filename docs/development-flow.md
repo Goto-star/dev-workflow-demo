@@ -34,7 +34,7 @@ flowchart LR
 | 8   | Squash merge                                                                                                                            | 開発者                 | PR                | Ready for Release   |
 | 9   | STG 自動デプロイ・疎通確認                                                                                                              | 自動                   | Actions           | Ready for Release   |
 | 10  | STG で動作確認                                                                                                                          | 開発者・QA             | ブラウザ          | Ready for Release   |
-| 11  | version 更新 PR をマージし、自動作成された Draft のリリース PR を Ready にする（＝develop フリーズ。[リリースフロー](release-flow.md)） | リリース担当           | PR                | Ready for Release   |
+| 11  | 自動作成された version 更新 PR をマージし、Draft のリリース PR を Ready にする（＝develop フリーズ。[リリースフロー](release-flow.md)） | リリース担当           | PR                | Ready for Release   |
 | 12  | CI・レビュー・承認                                                                                                                      | レビュワー             | PR                | Ready for Release   |
 | 13  | Merge commit で main へ                                                                                                                 | リリース担当           | PR                | —                   |
 | 14  | 本番デプロイ承認 → 自動デプロイ・疎通確認・Release 作成                                                                                 | 承認者 / 自動          | Environments      | Done                |

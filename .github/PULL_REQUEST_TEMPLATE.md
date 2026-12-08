@@ -27,7 +27,7 @@ Closes #
 
 ## リリース PR の場合（develop → main）
 
-- [ ] `package.json` の version を上げた
+- [ ] 自動作成されたバージョン更新 PR がある場合は develop にマージした
 - [ ] STG で動作確認した（STG のコミット ID: `       `）
 - [ ] 含まれる PR / Issue:
 - [ ] マージ方式は **Create a merge commit**（Squash しない）

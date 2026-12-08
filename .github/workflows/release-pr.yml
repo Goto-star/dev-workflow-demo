@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read
+      contents: write # バージョン更新用ブランチの作成
     environment: release-pr
     steps:
       - name: Check GitHub App configuration
@@ -65,6 +65,7 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          BUMP_BRANCH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           STAGING_URL: ${{ vars.STAGING_URL }}
         run: ./scripts/release-pr.sh
