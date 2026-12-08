@@ -21,13 +21,13 @@ STAGING_URL=${STAGING_URL:-}
 workdir=$(mktemp -d)
 trap 'rm -rf "$workdir"' EXIT
 
-compare=$(gh api "repos/$REPO/compare/$BASE...$HEAD")
+head_sha=$(gh api "repos/$REPO/commits/$HEAD" --jq .sha)
+compare=$(gh api "repos/$REPO/compare/$BASE...$head_sha")
 ahead=$(jq -r .ahead_by <<<"$compare")
 if [ "$ahead" -eq 0 ]; then
   echo "$HEAD has no commits ahead of $BASE. Nothing to release."
   exit 0
 fi
-head_sha=$(gh api "repos/$REPO/commits/$HEAD" --jq .sha)
 
 # main に未反映のコミットから、develop にマージ済みの PR を集める。
 # Revert PR（本文が "Reverts owner/repo#N"）は取り消し対象の番号を reverts に持つ
@@ -43,9 +43,12 @@ done
 prs=$(jq -c 'unique_by(.number) | sort_by(.number)' <<<"$prs")
 
 version=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/package.json?ref=$head_sha" | jq -r .version)
+# main に取り込み済みなら、デプロイ承認待ちでタグがまだ無くてもその番号は使用済み。
+main_version=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/package.json?ref=$BASE" | jq -er .version)
+gh api --paginate "repos/$REPO/tags?per_page=100" --jq '.[].name' >"$workdir/tags"
 version_note=''
-if gh api "repos/$REPO/git/ref/tags/v$version" >/dev/null 2>&1; then
-  version_note=' ⚠️ リリース済み。version を上げる PR を develop にマージしてください'
+if [ "$version" = "$main_version" ] || grep -Fxq "v$version" "$workdir/tags"; then
+  version_note=$(bash "$(dirname "$0")/version-bump-pr.sh" "$REPO" "$head_sha" "$version" "$main_version" "$workdir" "$DRY_RUN")
 fi
 
 # STG に出ているコミットと develop の先頭を照合する（STG で確認した内容＝リリースされる内容か）
@@ -100,7 +103,7 @@ cat >"$workdir/manual.md" <<'MANUAL'
 
 ## リリース手順
 
-1. [ ] version を上げる PR を develop にマージした
+1. [ ] 上の表にバージョン更新 PR がある場合は、Ready にする前に確認して develop にマージした
 2. [ ] 上の表で STG が「✅ develop の先頭と一致」になっていることを確認し、STG で動作確認した
 3. [ ] 「**Ready for review**」を押した（＝リリース開始。develop へのマージが止まる。不具合修正は `release-fix` ラベルの PR のみ）
 4. [ ] Codex のレビュー（👍 または指摘）が届き、指摘があれば対応を決めた
@@ -133,7 +136,9 @@ else
 fi
 
 if $DRY_RUN; then
-  echo "[dry-run] ${number:+update PR #$number}${number:-create draft PR}: $title"
+  action="create draft PR"
+  [ -z "$number" ] || action="update PR #$number"
+  echo "[dry-run] $action: $title"
   cat "$workdir/body.md"
   exit 0
 fi

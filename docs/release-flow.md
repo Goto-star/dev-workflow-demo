@@ -18,6 +18,10 @@ develop → main のリリース PR を常に 1 つ開いておき、develop へ
 | 8   | STG の照合         | STG の `/version.json` のコミットと develop の先頭を照合し、本文に ✅ / ⏳ を表示                  |
 | 9   | 作成者・権限       | GitHub App（Contents: Read / Pull requests: Write、1 時間で失効）。承認・マージ・Ready 化はしない  |
 
+通常のリリースでは、`develop` のバージョンが `main` と同じか、同じ番号のタグがあると、Release PR ワークフローが次のパッチ番号への更新 PR を作ります（例: `0.1.1` → `0.1.2`）。リリース PR 本文のリンクから差分と CI を確認し、更新 PR を `develop` にマージしてください。STG にそのコミットが反映されたら、リリース PR を Ready にできます。先に Ready にした場合は、Draft に戻してから更新 PR をマージします。
+
+マイナー・メジャーリリースは、希望する未使用の番号を `develop` にマージしてください。自動作成済みのパッチ更新 PR があれば閉じます。
+
 ## 2. 状態とマージ可否
 
 | リリース PR の状態                      | develop へのマージ                                                            | リリース PR のマージ |
@@ -35,7 +39,7 @@ flowchart TD
     D --> F{リリースする?}
     E --> F
     F -->|まだ| A
-    F -->|する| G[version を上げる PR を develop にマージ]
+    F -->|する| G[自動作成されたバージョン更新 PR があれば develop にマージ]
     G --> H[STG が ✅ 一致を確認 → Ready for review<br/>= develop フリーズ開始・レビュー依頼・Slack 通知]
     H -->|不具合| I[release-fix ラベルの PR だけ develop にマージ<br/>→ 承認は自動で取り消され再承認]
     I --> H
@@ -53,6 +57,8 @@ flowchart TD
 | `.github/workflows/release-freeze.yml` | develop 向け PR の更新時はその PR、リリース PR の Ready / Draft 化 / クローズ時は全件について `scripts/release-freeze.sh` を実行 |
 | `scripts/release-freeze.sh`            | コミットステータス `Release freeze` を付ける（GITHUB_TOKEN の statuses: write のみ。Secrets 不使用）                             |
 | develop の Ruleset                     | 必須チェックに `Release freeze`（GitHub Actions 由来に限定）を追加                                                               |
+
+`scripts/version-bump-pr.sh` は Actions の `GITHUB_TOKEN`（`contents: write`）で `package.json` と `package-lock.json` を 1 コミットにまとめ、`chore/release-v<番号>` ブランチを作成します。PR 作成には既存の GitHub App を使います。同じ番号の更新 PR が開いていれば、そのリンクを再利用します。
 
 ### GitHub App を使う理由
 

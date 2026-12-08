@@ -67,6 +67,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Test release PR automation
+        run: bash tests/release/release-pr.test.sh
 
   build:
     name: Build (Vite)
