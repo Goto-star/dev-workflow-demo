@@ -137,6 +137,13 @@ a {
   }
 }
 
+@media (max-width: 768px) {
+  .hero-inner {
+    grid-template-columns: 280px 280px;
+    align-items: start;
+  }
+}
+
 .hero-eyebrow {
   margin: 0 0 0.5rem;
   color: #a9c6ef;
