@@ -1,47 +1,58 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="420" viewBox="0 0 560 420">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#102c50"/>
-      <stop offset="1" stop-color="#164e63"/>
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#e6f4f8"/>
+    </linearGradient>
+    <linearGradient id="release" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#115e59"/>
     </linearGradient>
   </defs>
-  <rect x="8" y="8" width="544" height="404" rx="24" fill="url(#bg)" stroke="#9ec5e8" stroke-opacity=".5"/>
+  <rect x="8" y="8" width="544" height="404" rx="24" fill="url(#bg)" stroke="#b6d1e5"/>
   <g font-family="system-ui, sans-serif">
-    <text x="38" y="52" fill="#a9c6ef" font-size="13" font-weight="700" letter-spacing="2">DEVELOPMENT WORKFLOW</text>
-    <text x="38" y="83" fill="#fff" font-size="24" font-weight="700">From idea to release</text>
-    <path d="M100 160H280H460V290H280" fill="none" stroke="#82d6cb" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 6"/>
-    <g fill="#173a5e" stroke="#75a7cf" stroke-width="1.5">
+    <rect x="38" y="32" width="222" height="27" rx="13.5" fill="#d9e9f5"/>
+    <text x="50" y="50" fill="#13315c" font-size="12" font-weight="700" letter-spacing="1">DEVELOPMENT WORKFLOW</text>
+    <text x="38" y="91" fill="#0b2545" font-size="25" font-weight="700">From idea to release</text>
+    <path d="M100 160H280H460V290H280" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#d4e5f0">
+      <rect x="38" y="127" width="124" height="76" rx="14"/>
+      <rect x="218" y="127" width="124" height="76" rx="14"/>
+      <rect x="398" y="127" width="124" height="76" rx="14"/>
+      <rect x="398" y="257" width="124" height="76" rx="14"/>
+    </g>
+    <g fill="#fff" stroke="#a7c4dc" stroke-width="1.5">
       <rect x="38" y="122" width="124" height="76" rx="14"/>
       <rect x="218" y="122" width="124" height="76" rx="14"/>
       <rect x="398" y="122" width="124" height="76" rx="14"/>
       <rect x="398" y="252" width="124" height="76" rx="14"/>
     </g>
-    <rect x="218" y="252" width="124" height="76" rx="14" fill="#0f766e" stroke="#9ce7d9" stroke-width="2"/>
-    <g fill="#b8d9f3" font-size="12" font-weight="600" text-anchor="middle">
+    <rect x="218" y="252" width="124" height="76" rx="14" fill="url(#release)"/>
+    <g fill="#365b79" font-size="12" font-weight="600" text-anchor="middle">
       <text x="100" y="145">01 / PLAN</text>
       <text x="280" y="145">02 / REVIEW</text>
       <text x="460" y="145">03 / CHECK</text>
       <text x="460" y="275">04 / VERIFY</text>
       <text x="280" y="275" fill="#d2fff5">05 / RELEASE</text>
     </g>
-    <g fill="#fff" font-size="20" font-weight="700" text-anchor="middle">
+    <g fill="#0b2545" font-size="20" font-weight="700" text-anchor="middle">
       <text x="100" y="174">Issue</text>
       <text x="280" y="174">PR</text>
       <text x="460" y="174">CI</text>
       <text x="460" y="304">STG</text>
-      <text x="280" y="304">本番</text>
+      <text x="280" y="304" fill="#fff">本番</text>
     </g>
-    <g fill="#82d6cb">
+    <g fill="#0f766e">
       <path d="M192 154l8 6-8 6z"/>
       <path d="M372 154l8 6-8 6z"/>
       <path d="M454 222l6 8 6-8z"/>
       <path d="M370 284l-8 6 8 6z"/>
     </g>
-    <rect x="38" y="252" width="124" height="76" rx="14" fill="#0b2545" stroke="#75a7cf" stroke-opacity=".6"/>
-    <path d="M58 278l9 9 17-18" fill="none" stroke="#82d6cb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="58" y="310" fill="#b8d9f3" font-size="13" font-weight="600">Quality first</text>
-    <path d="M38 354H522" stroke="#75a7cf" stroke-opacity=".5"/>
-    <circle cx="48" cy="378" r="5" fill="#82d6cb"/>
-    <text x="62" y="383" fill="#d6e2f3" font-size="13">One change. One review. One safe release.</text>
+    <rect x="38" y="252" width="124" height="76" rx="14" fill="#e1f3ee" stroke="#a7d5c8"/>
+    <path d="M58 278l9 9 17-18" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="58" y="310" fill="#115e59" font-size="13" font-weight="600">Quality first</text>
+    <path d="M38 354H522" stroke="#b6d1e5"/>
+    <circle cx="48" cy="378" r="5" fill="#0f766e"/>
+    <text x="62" y="383" fill="#365b79" font-size="13">One change. One review. One safe release.</text>
   </g>
 </svg>
