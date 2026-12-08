@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow-demo",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Development Workflow Demo — GitHub と Cloudflare Workers による開発基盤のデモ",
   "type": "module",
