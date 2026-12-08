@@ -1,6 +1,9 @@
 # Slack レビュー通知
 
-PR でレビューを依頼したとき、Slack のチャンネルへ通知します（Incoming Webhook を使用。Slack の無料プランで利用可）。
+次のとき、Slack のチャンネルへ通知します（Incoming Webhook を使用。Slack の無料プランで利用可）。
+
+- PR でレビューを依頼したとき
+- PR のコメント・Issue の本文・コメントでコラボレーターがメンションされたとき
 
 ## 設定（ユーザー操作）
 
@@ -17,7 +20,7 @@ PR でレビューを依頼したとき、Slack のチャンネルへ通知し�
 gh secret set SLACK_WEBHOOK_URL --env review-notifications --repo Goto-star/dev-workflow-demo
 ```
 
-## 動作
+## 動作（レビュー依頼）
 
 review_requested → Review Request Event → Slack Review Notification。
 
@@ -30,10 +33,32 @@ review_requested → Review Request Event → Slack Review Notification。
 - CI・AI レビュー・Preview の完了は待たない。Slack の個人メンションは対象外。
 - Webhook 未設定時は警告してスキップする。Webhook の失敗は通知ジョブのみ失敗する（マージ条件には影響しない）。
 
+## 動作（メンション）
+
+| メンションの場所                    | 経路                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| Issue の本文（作成時）              | issues → Slack Mention Notification                                         |
+| Issue・PR の会話コメント            | issue_comment → Slack Mention Notification                                  |
+| PR のレビュー本文・行ごとのコメント | pull_request_review(\_comment) → Mention Event → Slack Mention Notification |
+
+- Slack Mention Notification は develop の定義・develop のチェックアウトで動き、PR のコードは実行しない（issues / issue_comment / workflow_run はいずれもデフォルトブランチで動くイベント）。
+- PR のレビュー・行コメントは PR 側の定義で動くため、Secrets を持たない Mention Event を受け口にする。渡すのは run-name に入れた PR 番号とコメント ID（数値）だけで、本文は通知側が GitHub API から取得し直す。指定の PR に属さない ID は無視する。
+- 投稿者が OWNER / MEMBER / COLLABORATOR の場合だけ通知する（外部からのコメントで通知を乱発させない）。issues / issue_comment ではジョブの起動条件でも判定する。Bot の投稿は対象外。
+- workflow_run は、起動元が `.github/workflows/mention-event.yml` の pull_request_review(\_comment) イベントの場合だけ受け付ける（同名の別ワークフローからの起動を防ぐ）。
+- メンション先はコラボレーターに限る（`@types/node` のような表記や部外者は除外）。投稿者自身へのメンション、コードブロック・インラインコード・引用行（`>`）の中のメンションは無視する。1 件あたり最大 10 人。
+- 通知内容: リンク（Issue / PR 番号）、タイトル、メンション先、投稿者、本文の先頭 200 文字。`& < >` はエスケープする。
+- Slack 側では個人メンションにならない（チャンネルへの投稿のみ）。
+- 本文・コメントの編集、Issue 本文以外の PR 本文は対象外。
+- Mention Event は PR 側の定義で動くため、このワークフローの導入前に作られたブランチの PR では、develop を取り込むまでレビュー本文・行コメントのメンションは通知されない。
+- コラボレーターかどうかは `GET /repos/{owner}/{repo}/assignees/{user}`（担当者に指定できるか）で判定する。`/collaborators/{user}` は push 権限が必要で、読み取り専用の `GITHUB_TOKEN` では使えないため。
+- 判定ロジックは `scripts/lib/mentions.js`（単体テスト `tests/unit/mentions.test.js`）、実行は `scripts/notify-mention.mjs`。送信せず内容だけ確認するには `DRY_RUN=1` を付けて実行する。
+- メッセージは `{ "text": ... }` 形式で、リンクは `<url|text>` 表記。Google Chat の Webhook も同じ形式を受け付けるため、移行時は送信先の URL チェックとシークレットの差し替えで対応できる見込み（未検証）。
+
 ## 確認
 
 1. 専用 Environment と Secret を設定する。
 2. 検証用 PR でレビュワーを指定する。
 3. Actions で両ワークフローの成功と、Slack に通知が届くことを確認する。
+4. メンション: develop へのマージ後、Issue と PR にコラボレーターをメンションしたコメント・レビューコメントを書き、Slack Mention Notification の成功と通知を確認する（issues / issue_comment は develop にマージされるまで動かない）。
 
 Webhook URL をログ・PR・チャットに貼らない。漏れた場合は Slack アプリの Incoming Webhooks 画面で該当 Webhook を削除（Revoke）し、作り直す。

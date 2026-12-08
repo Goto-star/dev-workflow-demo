@@ -1,0 +1,27 @@
+# Secrets を持たないメンションイベントの受け口（PR のレビュー本文・行コメント）。
+# PR 側の定義で動くため、ここでは何もせず、対象の ID だけを run-name で通知側へ渡す。
+# 値は GitHub が付与する数値のみ。本文は通知側が API から取得し直す。
+name: Mention Event
+run-name: >-
+  mention
+  ${{ github.event_name == 'pull_request_review' && 'review' || 'review_comment' }}
+  ${{ github.event.pull_request.number }}
+  ${{ github.event_name == 'pull_request_review' && github.event.review.id || github.event.comment.id }}
+
+on:
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event_name == 'pull_request_review' && github.event.review.body || github.event.comment.body, '@')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Mention candidate"
