@@ -205,12 +205,12 @@ h2 {
 }
 
 .card {
-  padding: 1.75rem;
-  border: 1px solid var(--border);
+  padding: 2rem;
+  border: 1px solid #cbd5e1;
   border-top: 4px solid var(--accent);
-  border-radius: 16px;
-  background: var(--bg);
-  box-shadow: 0 8px 24px rgb(11 37 69 / 8%);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+  box-shadow: 0 12px 28px rgb(11 37 69 / 12%);
 }
 
 .card h3 {
