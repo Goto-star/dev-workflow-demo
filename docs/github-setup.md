@@ -60,7 +60,7 @@ gh api -X PUT repos/$OWNER/$REPO/automated-security-fixes
 | Bypass                           | なし              | なし                               |
 | コードオーナーのレビュー必須     | ✅                | ✅                                 |
 
-※ main では「最後の push を自分以外が承認する」を無効にしている。リリース PR（develop → main）の先頭は develop の最新コミットで、develop へのマージを行った人が「push した人」とみなされる。レビュアーが develop の PR をマージすると、そのレビュアーはリリース PR を承認できず、作成者も自分の PR を承認できないため、マージできなくなる（PR #9 で発生）。develop に入るコミットは全て PR・承認・CI を通過済みのため、main 側でこの条件を外しても未レビューのコードは入らない。hotfix ブランチ（保護なし）では、レビュアーが自分で push して自分で承認できる点が残るリスクとなるため、hotfix は「作成者が push・レビュアーは承認のみ」を運用ルールとする。
+※ main では「最後の push を自分以外が承認する」を無効にしている。リリース PR（develop → main）の先頭は develop の最新コミットで、develop へのマージを行った人が「push した人」とみなされる。レビュアーが develop の PR をマージすると、そのレビュアーはリリース PR を承認できず、作成者も自分の PR を承認できないため、マージできなくなる（PR #9 で発生）。develop に入るコミットは全て PR・承認・CI を通過済みのため、main 側でこの条件を外しても未レビューのコードは入らない。hotfix ブランチ（保護なし）では、レビュアーが自分で push して自分で承認できる点が残るリスクとなるため、hotfix は「作成者が push・レビュアーは承認のみ」を運用ルールとする。`production` Environment は自己承認を許可しているため（§5 ※2）、このルールを破ると 1 人で未レビューのコードを本番へ出せる。仕組みでは防げず、運用ルールに依存する。
 
 ```bash
 gh api -X POST repos/$OWNER/$REPO/rulesets --input scripts/github/ruleset-main.json
@@ -83,17 +83,19 @@ gh api repos/$OWNER/$REPO/rulesets/<ID> \
 
 ## 5. Environments
 
-| Environment            | デプロイできるブランチ | 承認者                                                                                    | Secrets                                                                     |
-| ---------------------- | ---------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `preview`              | 制限なし（※）          | なし                                                                                      | STG 用トークン、Account ID                                                  |
-| `staging`              | `develop`              | なし                                                                                      | STG 用トークン、Account ID                                                  |
-| `production`           | `main`                 | レビュワー用アカウント（自己承認禁止）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID                                                  |
-| `release-pr`           | `develop`              | なし                                                                                      | リリース PR 用 GitHub App の秘密鍵（変数: Client ID）。docs/release-flow.md |
-| `review-notifications` | `develop`              | なし                                                                                      | Slack Webhook URL。docs/slack-setup.md                                      |
+| Environment            | デプロイできるブランチ | 承認者                                                                                                                                     | Secrets                                                                     |
+| ---------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `preview`              | 制限なし（※）          | なし                                                                                                                                       | STG 用トークン、Account ID                                                  |
+| `staging`              | `develop`              | なし                                                                                                                                       | STG 用トークン、Account ID                                                  |
+| `production`           | `main`                 | コラボレーター全員（`62hb2gjh4c-ctrl` / `Goto-star` / `test-012351`）。自己承認可（※2）。招待の承認後に設定（承認前は API がエラーになる） | 本番用トークン、Account ID                                                  |
+| `release-pr`           | `develop`              | なし                                                                                                                                       | リリース PR 用 GitHub App の秘密鍵（変数: Client ID）。docs/release-flow.md |
+| `review-notifications` | `develop`              | なし                                                                                                                                       | Slack Webhook URL。docs/slack-setup.md                                      |
 
 ※ Preview の削除ジョブは `pull_request`（closed）イベントで動き、ref が `refs/pull/<番号>/merge` になるため、ブランチ制限をかけられません。fork PR は除外し、PR のコードを実行しない設計で守ります。
 
 リポジトリ変数（Secrets ではない値）: `STAGING_URL`、`PRODUCTION_URL`
+
+※2 `production` の承認は「本番へ出すタイミングの確認」と位置付け、デプロイを起動した本人（main へマージした人）も承認できる（Prevent self-review 無効、2026-12-08 決定）。コードの妥当性は develop / main への PR で本人以外が承認済みのため、本番デプロイで 2 人目の確認を重ねない。残るリスクは hotfix（§4 の※）。
 
 ## 6. ラベル
 

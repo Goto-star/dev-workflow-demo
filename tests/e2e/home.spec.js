@@ -58,3 +58,24 @@ test('/version.json でビルド情報を取得できる', async ({ request }) =
   expect(body).toMatchObject({ env: expect.any(String), version: expect.any(String) });
   expect(body.commit).toBeTruthy();
 });
+
+test('ヒーロー画像が読み込まれ、PC では横並び・スマートフォンでは縦並びで表示される', async ({
+  page,
+  isMobile,
+}) => {
+  const image = page.getByRole('img', { name: /開発ワークフローの図/ });
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute('src', '/images/hero-workflow.svg');
+  // 画像ファイルが実際に読み込まれている（404 などで壊れていない）
+  await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+  const text = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const img = await image.boundingBox();
+  if (isMobile) {
+    // 縦並び: 画像は見出しより下にある
+    expect(img.y).toBeGreaterThan(text.y + text.height);
+  } else {
+    // 横並び: 画像は見出しの右側にある
+    expect(img.x).toBeGreaterThan(text.x + text.width);
+  }
+});
