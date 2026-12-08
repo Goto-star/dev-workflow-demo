@@ -27,7 +27,7 @@ export function validateForm(input) {
     errors.nickname = 'ニックネームに使用できない文字が含まれています。';
   }
 
-  if (message === '') {
+  if (message === '' && nickname === '') {
     errors.message = 'メッセージを入力してください。';
   } else if ([...message].length > LIMITS.messageMax) {
     errors.message = `メッセージは${LIMITS.messageMax}文字以内で入力してください。`;
