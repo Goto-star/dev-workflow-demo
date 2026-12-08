@@ -58,6 +58,7 @@ HTML / CSS / JavaScript、Vite、Vitest、Playwright、ESLint、Prettier、GitHu
 | [cloudflare-setup.md](docs/cloudflare-setup.md)     | Cloudflare の設定手順                    |
 | [review-guidelines.md](docs/review-guidelines.md)   | レビューガイドライン                     |
 | [security.md](docs/security.md)                     | セキュリティ設計                         |
+| [hero-image.md](docs/hero-image.md)                 | ヒーロー画像の差し替え手順               |
 | [tasks.md](docs/tasks.md)                           | TODO・進捗                               |
 
 開発ルールは [AGENTS.md](AGENTS.md) にまとめています（AI エージェントと人間で共通）。

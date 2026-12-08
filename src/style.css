@@ -116,6 +116,27 @@ a {
   color: #fff;
 }
 
+/* スマートフォン: 文字 → 画像の縦並び。PC（769px 以上）: 横並び */
+.hero-inner {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.hero-image {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+}
+
+@media (min-width: 769px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 .hero-eyebrow {
   margin: 0 0 0.5rem;
   color: #a9c6ef;
