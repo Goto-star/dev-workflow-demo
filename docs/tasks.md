@@ -45,7 +45,7 @@
 - [x] Issue / PR テンプレート、CODEOWNERS、ラベル 8 種を作成
 - [x] リポジトリ設定（マージ方式・Actions 権限 read・fork PR 承認制・Secret scanning / Push protection・Dependabot）
 - [x] Environments 作成（preview / staging=develop のみ / production=main のみ）
-- [x] production の承認者設定（`62hb2gjh4c-ctrl`、自己承認不可）
+- [x] production の承認者設定（`62hb2gjh4c-ctrl` / `Goto-star` / `test-012351`、自己承認可。2026-12-08 に自己承認不可から変更）
 - [x] 👤 `gh auth refresh -s project`
 - [x] 🔒 Projects 作成（ステータス 5 種）https://github.com/users/Goto-star/projects/1 。Workflows（自動追加・ステータス遷移）は 👤 画面で設定
 - [x] 👤 Codex 自動レビュー設定。PR #1 で PR 作成時に自動実行・指摘なしで 👍、承認扱いにならないことを確認
